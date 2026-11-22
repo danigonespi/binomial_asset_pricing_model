@@ -71,3 +71,19 @@ class TestDelayedAsianOption:
         payoff = DelayedAsianOption(strike=4.0, n_periods=3, m_delay=1)
         path = np.array([4.0, 8.0, 4.0, 8.0])
         assert payoff.compute(path) == 2.0
+
+    def test_compute_manual_path_hth_without_delay(self):
+        """
+        Isolated manual HTH path for M=0. Exercise 2.14 sums S_{M+1}, ..., S_N, so S_0 is
+        excluded even when M=0: average of S1, S2, S3 is (8+4+8)/3 = 20/3. Payoff = 20/3 - 4 = 8/3.
+        """
+        payoff = DelayedAsianOption(strike=4.0, n_periods=3, m_delay=0)
+        path = np.array([4.0, 8.0, 4.0, 8.0])
+        assert payoff.compute(path) == pytest.approx(8.0 / 3.0)
+
+    def test_without_delay_differs_from_exercise_1_8_asian_option(self):
+        """With M=0 the delayed average (S1+...+SN)/N is not the Exercise 1.8 average (S0+...+SN)/(N+1)."""
+        path = np.array([4.0, 8.0, 4.0, 8.0])
+        delayed = DelayedAsianOption(strike=4.0, n_periods=3, m_delay=0).compute(path)
+        standard = AsianOption(strike=4.0, n_periods=3).compute(path)
+        assert delayed != pytest.approx(standard)

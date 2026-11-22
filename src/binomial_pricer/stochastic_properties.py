@@ -1,9 +1,9 @@
 import math
 from itertools import product
 from typing import Any
-from .probability_space import CoinTossSpace
+from .probability_space import CoinTossSpace, PathProbabilitySpace
 
-def is_martingale(space: CoinTossSpace, process: list[dict[str, float]]) -> bool:
+def is_martingale(space: CoinTossSpace | PathProbabilitySpace, process: list[dict[str, float]]) -> bool:
     """
     Verifies if an adapted stochastic process is a martingale.
     Uses Definition 2.4.1(i) and Eq. (2.4.2): M_n = E_n[M_{n+1}].
@@ -21,7 +21,7 @@ def is_martingale(space: CoinTossSpace, process: list[dict[str, float]]) -> bool
                 
     return True
 
-def is_submartingale(space: CoinTossSpace, process: list[dict[str, float]]) -> bool:
+def is_submartingale(space: CoinTossSpace | PathProbabilitySpace, process: list[dict[str, float]]) -> bool:
     """
     Verifies if an adapted stochastic process is a submartingale.
     Uses Definition 2.4.1(ii): M_n <= E_n[M_{n+1}].
@@ -39,7 +39,7 @@ def is_submartingale(space: CoinTossSpace, process: list[dict[str, float]]) -> b
                 
     return True
 
-def is_supermartingale(space: CoinTossSpace, process: list[dict[str, float]]) -> bool:
+def is_supermartingale(space: CoinTossSpace | PathProbabilitySpace, process: list[dict[str, float]]) -> bool:
     """
     Verifies if an adapted stochastic process is a supermartingale.
     Uses Definition 2.4.1(iii): M_n >= E_n[M_{n+1}].
@@ -112,7 +112,7 @@ def is_markov(space: CoinTossSpace, process: list[dict[str, Any]]) -> bool:
                         
     return True
 
-def is_stopping_time(space: CoinTossSpace, tau: dict[str, float]) -> bool:
+def is_stopping_time(space: CoinTossSpace | PathProbabilitySpace, tau: dict[str, float]) -> bool:
     """
     Verifies if an exercise rule tau is a valid stopping time.
     Uses Definition 4.3.1: if tau(omega) = n, then tau(omega') = n 

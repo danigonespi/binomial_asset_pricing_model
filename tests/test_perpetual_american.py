@@ -21,7 +21,7 @@ def test_bellman_residual_put_generic():
         
     for j in range(-5, 6):
         s = K_generic * (2.0 ** j)
-        residual = bellman_residual(v_func, g_func, s, K_generic)
+        residual = bellman_residual(v_func, g_func, s)
         assert residual == pytest.approx(0.0, abs=1e-9)
 
 def test_perpetual_put_boundary_conditions():
@@ -50,7 +50,7 @@ def test_bellman_residual_call_generic():
         
     for j in range(-5, 6):
         s = K_generic * (2.0 ** j)
-        residual = bellman_residual(perpetual_call_value, g_func, s, K_generic)
+        residual = bellman_residual(perpetual_call_value, g_func, s)
         assert residual == pytest.approx(0.0, abs=1e-9)
 
 def test_hedging_portfolio_replication():

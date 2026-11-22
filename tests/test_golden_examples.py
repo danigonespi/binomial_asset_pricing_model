@@ -5,13 +5,16 @@ import numpy as np
 from binomial_pricer.equity_model import BinomialStockModel
 from binomial_pricer.payoffs import EuropeanCall, LookbackOption, EuropeanPut, AsianOption, Forward, DelayedAsianOption, Payoff, RunningAveragePut
 from binomial_pricer.engines import PricingEngine, ReducedStateEngine
-from binomial_pricer.probability_space import CoinTossSpace
+from binomial_pricer.probability_space import CoinTossSpace, PathProbabilitySpace
 from binomial_pricer.stochastic_properties import is_martingale, is_markov, is_submartingale, is_supermartingale, is_stopping_time, stop_process
 from binomial_pricer.state_prices import radon_nikodym_derivative, state_price_density, price_via_state_prices, radon_nikodym_process, state_price_density_process, price_step_via_state_density_process
 from binomial_pricer.optimal_investment import LogUtility, PowerUtility, solve_optimal_investment, solve_goal_probability_maximization
 from binomial_pricer.american_engine import AmericanEngine
 from binomial_pricer.random_walk import symmetric_random_walk_path, first_passage_time, first_passage_time_mgf, first_passage_time_distribution, first_passage_time_distribution_via_reflection, joint_distribution_walk_and_maximum_asymmetric, joint_distribution_walk_and_maximum_brute_force
 from binomial_pricer.perpetual_american import perpetual_put_value, perpetual_call_value, exercise_policy_value
+from binomial_pricer.interest_rate_model import BinomialInterestRateModel, ho_lee_rates, black_derman_toy_rates, head_count_security_prices
+from binomial_pricer.stochastic_volatility import StochasticVolatilityModel
+from binomial_pricer.fixed_income import forward_price, forward_rate, rate_payment_price, caplet_price, cap_price, forward_measure, forward_radon_nikodym_process, futures_price
 
 def test_example_1_1_1(base_model):
     """Example 1.1.1: call strike=5 -> V0=1.20, Delta0=0.5."""
@@ -459,6 +462,21 @@ def test_exercise_2_14_delayed_asian_option_markov_and_pricing(base_model):
     res_reduced = ReducedStateEngine().price(base_model, payoff, n_periods=N)
     
     assert res_reduced.v0 == pytest.approx(res_brute.v0)
+    assert res_reduced.delta0 == pytest.approx(res_brute.delta0)
+
+def test_exercise_2_14_delayed_asian_option_without_delay(base_model):
+    """
+    Exercise 2.14 with M=0 (the book allows 0 <= M <= N-1): Y_N = S_1 + ... + S_N, so S_0
+    is not averaged. By hand, with N=3 and K=4, the positive payoffs (Y_3/3 - 4)^+ are
+    44/3 (HHH), 20/3 (HHT), 8/3 (HTH), 2/3 (HTT) and 2/3 (THH), so
+    V0 = (4/5)^3 * (1/8) * 76/3 = 608/375. Both engines must reproduce it.
+    """
+    payoff = DelayedAsianOption(strike=4.0, n_periods=3, m_delay=0)
+    res_brute = PricingEngine().price(base_model, payoff, n_periods=3)
+    res_reduced = ReducedStateEngine().price(base_model, payoff, n_periods=3)
+
+    assert res_brute.v0 == pytest.approx(608.0 / 375.0)
+    assert res_reduced.v0 == pytest.approx(608.0 / 375.0)
     assert res_reduced.delta0 == pytest.approx(res_brute.delta0)
 
 def test_example_3_1_2_lookback_option(base_model):
@@ -1129,3 +1147,440 @@ def test_exercise_5_5_ii_asymmetric_joint_distribution():
     assert joint_distribution_walk_and_maximum_asymmetric(n, m, b, p) == pytest.approx(by_hand)
     assert joint_distribution_walk_and_maximum_brute_force(n, m, b, p=p) == pytest.approx(by_hand)
     assert by_hand == pytest.approx(0.25412184)
+
+
+# --- Chapter 6: Interest-Rate-Dependent Assets ---
+
+def _figure_2_8_1_model() -> StochasticVolatilityModel:
+    """Stock prices and interest rates of Figure 2.8.1 (p. 57), used by Exercises 2.9 and 3.5."""
+    stock = {"": 4.0, "H": 8.0, "T": 2.0, "HH": 12.0, "HT": 8.0, "TH": 8.0, "TT": 2.0}
+    rates = {"": 0.25, "H": 0.25, "T": 0.5}
+    return StochasticVolatilityModel(stock, rates)
+
+def test_exercise_1_9_iii_additive_stock_call():
+    """
+    Exercise 1.9(iii) (p. 23): S_0 = 80, +10 on each head, -10 on each tail, zero interest rate,
+    European call with strike 80 expiring at time five. The book gives no answer. By hand: with
+    r = 0, p_tilde_n = (1 - d_n)/(u_n - d_n) = (10/S_n)/(20/S_n) = 1/2 at every node, so
+    V_0 = sum_k C(5,k)/32 * (10(2k - 5))^+ = (10*10 + 5*30 + 1*50)/32 = 9.375 (our computation).
+    Route 1: the node-by-node replication algorithm of Exercise 1.9(i). Route 2: Eq. (6.2.8).
+    """
+    n_periods = 5
+    stock = {"".join(s): 80.0 + 10.0 * (2 * "".join(s).count("H") - len(s))
+             for n in range(n_periods + 1) for s in product("HT", repeat=n)}
+    rates = {"".join(s): 0.0 for n in range(n_periods) for s in product("HT", repeat=n)}
+    model = StochasticVolatilityModel(stock, rates)
+    payoff = {w: max(stock[w] - 80.0, 0.0) for w in model.risk_neutral_measure().get_omega()}
+
+    for prefix in rates:
+        assert model.node_model(prefix).risk_neutral_prob[0] == pytest.approx(0.5)
+    by_hand = sum(math.comb(5, k) / 32 * max(10.0 * (2 * k - 5), 0.0) for k in range(6))
+    assert by_hand == pytest.approx(9.375)
+    assert model.replicate(payoff).v0 == pytest.approx(9.375)
+    assert model.interest_rate_model().price_process(payoff)[0][""] == pytest.approx(9.375)
+
+def test_exercise_2_9_random_interest_rate_risk_neutral_pricing():
+    """
+    Exercise 2.9 (p. 57) on Figure 2.8.1, for V_2 = (S_2 - 7)^+. The book gives no answers; by hand
+    (our computation): p_tilde_0 = 1/2, p_tilde_1(H) = 1/2, p_tilde_1(T) = 1/6, so P_tilde(HH) = 1/4,
+    P_tilde(HT) = 1/4, P_tilde(TH) = 1/12, P_tilde(TT) = 5/12; V_1(H) = 12/5, V_1(T) = 1/9,
+    V_0 = 226/225, Delta_0 = 103/270, Delta_1(H) = 1. Route 1: replication (Exercise 1.9).
+    Route 2: the formula V_0 = E~[V_2 / ((1+r_0)(1+r_1))] of Exercise 2.9(i), summed directly.
+    """
+    model = _figure_2_8_1_model()
+    measure = model.risk_neutral_measure()
+    assert measure.path_probabilities == pytest.approx({"HH": 1/4, "HT": 1/4, "TH": 1/12, "TT": 5/12})
+
+    payoff = {w: max(model.stock_prices[w] - 7.0, 0.0) for w in measure.get_omega()}
+    result = model.replicate(payoff)
+    assert result.value_grid["H"] == pytest.approx(12/5)
+    assert result.value_grid["T"] == pytest.approx(1/9)
+    assert result.v0 == pytest.approx(226/225)
+    assert result.delta0 == pytest.approx(103/270)
+    assert result.delta_grid["H"] == pytest.approx(1.0)
+
+    direct = sum(measure.probability(w) * payoff[w] / ((1 + model.rates[""]) * (1 + model.rates[w[0]])) for w in payoff)
+    assert direct == pytest.approx(226/225)
+    assert model.interest_rate_model().price_process(payoff)[1] == pytest.approx({"H": 12/5, "T": 1/9})
+
+def test_exercise_3_5_radon_nikodym_random_interest_rate():
+    """
+    Exercise 3.5 (p. 85): actual measure P(HH) = 4/9, P(HT) = P(TH) = 2/9, P(TT) = 1/9 (independent
+    tosses with p = 2/3). By hand (our computation): Z = (9/16, 9/8, 3/8, 15/4), Z_1(H) = 3/4,
+    Z_1(T) = 3/2, Z_0 = 1. The pricing formula of Exercise 3.5(iii), which never uses the
+    risk-neutral measure, must reproduce the answers of Exercise 2.9(ii). The second form
+    V_1(H) = E_1[Z_2 V_2](H) / (Z_1(H)(1 + r_1(H))) is also evaluated directly.
+    """
+    model = _figure_2_8_1_model()
+    actual = CoinTossSpace(n_periods=2, p=2/3)
+    assert actual.probability("HT") == pytest.approx(2/9)
+
+    z_process = model.radon_nikodym_process(actual)
+    assert z_process[2] == pytest.approx({"HH": 9/16, "HT": 9/8, "TH": 3/8, "TT": 15/4})
+    assert z_process[1] == pytest.approx({"H": 3/4, "T": 3/2})
+    assert z_process[0][""] == pytest.approx(1.0)
+
+    payoff = {w: max(model.stock_prices[w] - 7.0, 0.0) for w in z_process[2]}
+    prices = model.price_process_under_actual_measure(actual, payoff)
+    assert prices[1] == pytest.approx({"H": 12/5, "T": 1/9})
+    assert prices[0][""] == pytest.approx(226/225)
+
+    e1_zv = actual.conditional_expectation({w: z_process[2][w] * payoff[w] for w in payoff}, 1)
+    for first in "HT":
+        second_form = e1_zv[first] / (z_process[1][first] * (1 + model.rates[first]))
+        assert second_form == pytest.approx(prices[1][first])
+
+# Risk-neutral path probabilities of Example 6.2.1 (p. 146), reused by Examples 6.3.9 and 6.4.3.
+EXAMPLE_6_2_1_PROBS = {"HHH": 2/9, "HHT": 1/9, "HTH": 1/12, "HTT": 1/12,
+                       "THH": 1/6, "THT": 1/12, "TTH": 1/8, "TTT": 1/8}
+
+def _indicator(target: str, n_tosses: int = 3) -> dict[str, float]:
+    """Random variable equal to 1 on the sequence `target` and 0 elsewhere."""
+    return {"".join(s): 1.0 if "".join(s) == target else 0.0 for s in product("HT", repeat=n_tosses)}
+
+def test_example_6_2_1_conditional_expectation_nonindependent_tosses():
+    """
+    Example 6.2.1 (pp. 145-150): probabilities of the sets A_{omega_1 omega_2} and A_{omega_1},
+    transition probabilities (Figure 6.2.1, using the text values: see the erratum note in
+    20_binomial_interest_rate_model.md), two-step conditional probabilities and the
+    coefficients of E_1[X] and E_2[X], read off by applying them to indicator variables.
+    """
+    space = PathProbabilitySpace(EXAMPLE_6_2_1_PROBS)
+
+    assert space.probability("HH") == pytest.approx(1/3)
+    assert space.probability("HT") == pytest.approx(1/6)
+    assert space.probability("TH") == pytest.approx(1/4)
+    assert space.probability("TT") == pytest.approx(1/4)
+    assert space.probability("H") == pytest.approx(1/2)
+    assert space.probability("T") == pytest.approx(1/2)
+
+    expected_heads = {"": 1/2, "H": 2/3, "T": 1/2, "HH": 2/3, "HT": 1/2, "TH": 2/3, "TT": 1/2}
+    for prefix, p_h in expected_heads.items():
+        assert space.transition_probability(prefix, "H") == pytest.approx(p_h)
+        assert space.transition_probability(prefix, "T") == pytest.approx(1 - p_h)
+
+    two_step = {"H": {"HH": 4/9, "HT": 2/9, "TH": 1/6, "TT": 1/6},
+                "T": {"HH": 1/3, "HT": 1/6, "TH": 1/4, "TT": 1/4}}
+    for first, table in two_step.items():
+        for tail, prob in table.items():
+            along_links = space.transition_probability(first, tail[0]) * space.transition_probability(first + tail[0], tail[1])
+            as_ratio = space.probability(first + tail) / space.probability(first)
+            assert along_links == pytest.approx(prob)
+            assert as_ratio == pytest.approx(prob)
+            assert space.conditional_expectation(_indicator(first + tail), 1)[first] == pytest.approx(prob)
+
+    e2_coefficients = {"HHH": 2/3, "HHT": 1/3, "HTH": 1/2, "HTT": 1/2, "THH": 2/3, "THT": 1/3, "TTH": 1/2, "TTT": 1/2}
+    for w, coefficient in e2_coefficients.items():
+        assert space.conditional_expectation(_indicator(w), 2)[w[:2]] == pytest.approx(coefficient)
+
+    for w in ("HH", "HT", "TH", "TT"):
+        x_two_tosses = _indicator(w, n_tosses=2)
+        expected = {"HH": 2/3, "HT": 1/3, "TH": 1/2, "TT": 1/2}[w]
+        assert space.conditional_expectation(x_two_tosses, 1)[w[0]] == pytest.approx(expected)
+        assert space.conditional_expectation(x_two_tosses, 2) == x_two_tosses
+
+def _example_6_3_9_model() -> BinomialInterestRateModel:
+    """Interest rates of Figure 6.3.1 on the tree and probabilities of Example 6.2.1 (p. 159)."""
+    rates = {"": 0.0, "H": 1/6, "T": 2/5, "HH": 1.0, "HT": 0.0, "TH": 1/4, "TT": 1/4}
+    return BinomialInterestRateModel(rates, PathProbabilitySpace(EXAMPLE_6_2_1_PROBS))
+
+def _ho_lee_model() -> BinomialInterestRateModel:
+    """Three-period Ho-Lee model of Figure 6.4.3: a = (0.05, 0.045, 0.04), b_1 = b_2 = 0.01 (p. 165)."""
+    return BinomialInterestRateModel.from_head_count_rates(ho_lee_rates([0.05, 0.045, 0.04], [0.01, 0.01]), 3)
+
+def _bdt_model() -> BinomialInterestRateModel:
+    """Three-period Black-Derman-Toy model of Figure 6.5.1: a_n = 0.05/1.2^n, b_n = 1.44 (p. 172)."""
+    return BinomialInterestRateModel.from_head_count_rates(
+        black_derman_toy_rates([0.05 / 1.2 ** n for n in range(3)], [1.44, 1.44]), 3)
+
+def test_exercise_6_4_caplet_hedge_with_bonds():
+    """
+    Exercise 6.4 (pp. 174-175): hedge of a short position in the caplet paying (R_2 - 1/3)^+ at
+    time three, in the model of Example 6.3.9. The book gives V_3, V_2 and V_0 = 2/21; the answers
+    to (i)-(iii) are our computations: V_1(H) = 4/21, V_1(T) = 0; at time zero, 4/3 bonds maturing
+    at 2 and -20/21 in the money market; at time one, after H, -2/3 bonds maturing at 3 and 4/7 in
+    the money market (after T nothing is at risk). Each step is checked through the wealth equation
+    (6.2.6), and the bond the book rules out raises ValueError, which answers the "why" questions:
+    B_{1,3}(H) = B_{1,3}(T) = 4/7, and the maturity-two bond pays 1 at time two whatever happens.
+    """
+    model = _example_6_3_9_model()
+    caplet = {w: max(model.rates[w[:2]] - 1/3, 0.0) for w in model.measure.get_omega()}
+    v = model.price_process(caplet)
+
+    assert v[3]["HHH"] == pytest.approx(2/3) and v[3]["HTH"] == pytest.approx(0.0)
+    assert v[2] == pytest.approx({"HH": 1/3, "HT": 0.0, "TH": 0.0, "TT": 0.0})
+    assert v[1] == pytest.approx({"H": 4/21, "T": 0.0})
+    assert v[0][""] == pytest.approx(2/21)
+
+    # (ii) money market + maturity-two bond between times zero and one
+    hedge_0 = model.hedge_with_bond(v[1], n=0, m=2)
+    assert hedge_0.delta[""] == pytest.approx(4/3)
+    assert hedge_0.money_market[""] == pytest.approx(-20/21)
+    assert hedge_0.value[""] == pytest.approx(2/21)
+    bond_1_2 = model.bond_price(1, 2)
+    for toss in "HT":
+        x_1 = hedge_0.delta[""] * bond_1_2[toss] + (1 + model.rates[""]) * hedge_0.money_market[""]
+        assert x_1 == pytest.approx(v[1][toss])
+    with pytest.raises(ValueError, match="cannot hedge"):
+        model.hedge_with_bond(v[1], n=0, m=3)
+
+    # (iii) money market + maturity-three bond between times one and two
+    hedge_1 = model.hedge_with_bond(v[2], n=1, m=3)
+    assert hedge_1.delta == pytest.approx({"H": -2/3, "T": 0.0})
+    assert hedge_1.money_market == pytest.approx({"H": 4/7, "T": 0.0})
+    assert hedge_1.value == pytest.approx(v[1])
+    bond_2_3 = model.bond_price(2, 3)
+    for w in ("HH", "HT", "TH", "TT"):
+        x_2 = hedge_1.delta[w[0]] * bond_2_3[w] + (1 + model.rates[w[0]]) * hedge_1.money_market[w[0]]
+        assert x_2 == pytest.approx(v[2][w])
+    with pytest.raises(ValueError, match="cannot hedge"):
+        model.hedge_with_bond(v[2], n=1, m=2)
+
+def test_exercise_6_7_head_count_security_prices():
+    """
+    Exercise 6.7 (pp. 175-176) in the Ho-Lee and Black-Derman-Toy models, which satisfy its
+    assumptions. Route 1: the recursion for psi_n(k). Route 2: E[D_n 1{#H = k}] on the full tree
+    via Eq. (6.2.8). Summing over k recovers the printed bond prices B_{0,2} and B_{0,3}
+    (pp. 167 and 172).
+    """
+    cases = [
+        (ho_lee_rates([0.05, 0.045, 0.04], [0.01, 0.01]), _ho_lee_model(), 0.9071, 0.8639),
+        (black_derman_toy_rates([0.05 / 1.2 ** n for n in range(3)], [1.44, 1.44]), _bdt_model(), 0.9064, 0.8620),
+    ]
+    for rates, model, b02_printed, b03_printed in cases:
+        psi = head_count_security_prices(rates, 3)
+        for n in range(4):
+            for k in range(n + 1):
+                indicator = {"".join(s): 1.0 if "".join(s).count("H") == k else 0.0 for s in product("HT", repeat=n)}
+                assert psi[n][k] == pytest.approx(model.price_process(indicator)[0][""])
+        assert sum(psi[2]) == pytest.approx(b02_printed, abs=5e-5)
+        assert sum(psi[3]) == pytest.approx(b03_printed, abs=5e-5)
+
+def _sequences(n: int) -> list[str]:
+    return ["".join(s) for s in product("HT", repeat=n)]
+
+def test_example_6_3_9_bond_prices_and_cap():
+    """
+    Example 6.3.9 (pp. 158-160): Table 6.1 (discount factors), the bond prices at times zero,
+    one and two, and the three-period cap with K = 1/3: caplets 0, 1/42 and 2/21 (Eq. 6.3.10),
+    Cap_3 = 5/42. Route 1: cap_price (Eq. 6.3.7 through Eq. 6.2.8). Route 2: the book's own sum
+    of D_n (R_{n-1} - 1/3)^+ weighted by P{A_{omega_1 omega_2}}.
+    """
+    model = _example_6_3_9_model()
+    discount = model.discount_process()
+    table_6_1 = {"HH": (1, 6/7, 3/7), "HT": (1, 6/7, 6/7), "TH": (1, 5/7, 4/7), "TT": (1, 5/7, 4/7)}
+    for w2, (d1, d2, d3) in table_6_1.items():
+        assert discount[1][w2[0]] == pytest.approx(d1)
+        assert discount[2][w2] == pytest.approx(d2)
+        assert discount[3][w2 + "H"] == pytest.approx(d3)
+
+    assert model.bond_price(0, 1)[""] == pytest.approx(1.0)
+    assert model.bond_price(0, 2)[""] == pytest.approx(11/14)
+    assert model.bond_price(0, 3)[""] == pytest.approx(4/7)
+    assert model.bond_price(1, 2) == pytest.approx({"H": 6/7, "T": 5/7})
+    assert model.bond_price(1, 3) == pytest.approx({"H": 4/7, "T": 4/7})
+    assert model.bond_price(2, 3) == pytest.approx({"HH": 1/2, "HT": 1.0, "TH": 4/5, "TT": 4/5})
+
+    K = 1/3
+    assert [caplet_price(model, K, n) for n in (1, 2, 3)] == pytest.approx([0.0, 1/42, 2/21])
+    assert cap_price(model, K, 3) == pytest.approx(5/42)
+    # D_n and R_{n-1} depend on at most the first two tosses, so the book weights them by P{A_{omega_1 omega_2}}.
+    by_the_book = sum(model.measure.probability(w2) * discount[n][(w2 + "H")[:n]] * max(model.rates[w2[:n - 1]] - K, 0.0)
+                      for n in (1, 2, 3) for w2 in ("HH", "HT", "TH", "TT"))
+    assert by_the_book == pytest.approx(5/42)
+
+def test_exercise_6_2_static_hedge_is_a_martingale():
+    """
+    Exercise 6.2 (p. 174) on the model of Example 6.3.9. The asset is the zero-coupon bond maturing
+    at 3, delivered at m = 2. The static hedge of Theorem 6.3.2, set up at time n, holds one share of
+    the asset and is short S_n / B_{n,m} bonds maturing at m; its discounted value
+    D_k (S_k - (S_n / B_{n,m}) B_{k,m}), k = n, ..., m, must be a martingale, start at zero and end
+    at S_m - For_{n,m}, the amount owed on the forward contract.
+    """
+    model = _example_6_3_9_model()
+    asset = model.bond_price_process(3)
+    discount = model.discount_process()
+    m = 2
+    for n in (0, 1):
+        shorted = forward_price(model, asset, n, m)
+        portfolio = []
+        for k in range(n, m + 1):
+            bond = model.bond_price(k, m)
+            portfolio.append({p: discount[k][p] * (asset[k][p] - shorted[p[:n]] * bond[p]) for p in _sequences(k)})
+        assert all(v == pytest.approx(0.0, abs=1e-12) for v in portfolio[0].values())
+        for j in range(len(portfolio) - 1):
+            expected = model.measure.conditional_expectation(portfolio[j + 1], n + j)
+            for prefix, value in portfolio[j].items():
+                assert value == pytest.approx(expected[prefix])
+        for w in _sequences(m):
+            assert portfolio[-1][w] / discount[m][w] == pytest.approx(asset[m][w] - shorted[w[:n]])
+
+def test_exercise_6_3_price_of_a_rate_payment():
+    """
+    Exercise 6.3 (p. 174) on the model of Example 6.3.9: the risk-neutral price
+    (1/D_n) E_n[D_{m+1} R_m] equals B_{n,m} - B_{n,m+1} (Theorem 6.3.5) for 0 <= n <= m <= 2.
+    """
+    model = _example_6_3_9_model()
+    for m in range(3):
+        prices = model.price_process({w: model.rates[w[:m]] for w in _sequences(m + 1)})
+        for n in range(m + 1):
+            theorem = rate_payment_price(model, n, m)
+            for prefix in theorem:
+                assert prices[n][prefix] == pytest.approx(theorem[prefix])
+
+def test_example_6_4_3_caplet_under_forward_measure():
+    """
+    Example 6.4.3 (pp. 162-165): Z_{3,3} = (3/4, 3/2, 1, 1), the table of P^3, the P^3 transition
+    probabilities of Figure 6.4.1, the P^3 martingale E^3_n[V_3] of Figure 6.4.2 for the caplet
+    V_3 = (R_2 - 1/3)^+, and V_0 = B_{0,3} E^3[V_3] = (4/7)(1/6) = 2/21, which agrees with (6.3.10).
+    """
+    model = _example_6_3_9_model()
+    z = forward_radon_nikodym_process(model, 3)
+    assert z[3] == pytest.approx({w: {"HH": 3/4, "HT": 3/2, "TH": 1.0, "TT": 1.0}[w[:2]] for w in _sequences(3)})
+
+    p3 = forward_measure(model, 3)
+    table = {"HHH": 1/6, "HHT": 1/12, "HTH": 1/8, "HTT": 1/8, "THH": 1/6, "THT": 1/12, "TTH": 1/8, "TTT": 1/8}
+    assert p3.path_probabilities == pytest.approx(table)
+    heads = {"": 1/2, "H": 1/2, "T": 1/2, "HH": 2/3, "HT": 1/2, "TH": 2/3, "TT": 1/2}
+    for prefix, p_h in heads.items():
+        assert p3.transition_probability(prefix, "H") == pytest.approx(p_h)
+
+    caplet = {w: max(model.rates[w[:2]] - 1/3, 0.0) for w in _sequences(3)}
+    martingale = [p3.conditional_expectation(caplet, n) for n in range(4)]
+    assert martingale[2] == pytest.approx({"HH": 2/3, "HT": 0.0, "TH": 0.0, "TT": 0.0})
+    assert martingale[1] == pytest.approx({"H": 1/3, "T": 0.0})
+    assert martingale[0][""] == pytest.approx(1/6)
+    assert is_martingale(p3, martingale)
+    assert model.bond_price(0, 3)[""] * martingale[0][""] == pytest.approx(2/21)
+    assert caplet_price(model, 1/3, 3) == pytest.approx(2/21)
+
+def test_example_6_4_4_ho_lee_model():
+    """
+    Example 6.4.4 (pp. 165-169): the computations of Examples 6.3.9 and 6.4.3 in the Ho-Lee model.
+    Values printed with four decimals are compared within 5e-5, those with six within 5e-7. The
+    corrected readings of the two misprinted tables (row "HT" for "TT", R_2(TT) = 0 and
+    P(TTT) = 1/4) are documented in 22_forward_measures.md.
+    """
+    model = _ho_lee_model()
+    assert model.rates == pytest.approx({"": 0.05, "H": 0.055, "T": 0.045, "HH": 0.06, "HT": 0.05, "TH": 0.05, "TT": 0.04})
+    discount = model.discount_process()
+    table = {"HH": (0.9524, 0.9027, 0.8516), "HT": (0.9524, 0.9027, 0.8597),
+             "TH": (0.9524, 0.9114, 0.8680), "TT": (0.9524, 0.9114, 0.8763)}
+    for w2, (d1, d2, d3) in table.items():
+        assert discount[1][w2[0]] == pytest.approx(d1, abs=5e-5)
+        assert discount[2][w2] == pytest.approx(d2, abs=5e-5)
+        assert discount[3][w2 + "T"] == pytest.approx(d3, abs=5e-5)
+
+    four = dict(abs=5e-5)
+    assert model.bond_price(0, 1)[""] == pytest.approx(0.9524, **four)
+    assert model.bond_price(0, 2)[""] == pytest.approx(0.9071, **four)
+    assert model.bond_price(0, 3)[""] == pytest.approx(0.8639, **four)
+    assert model.bond_price(1, 2) == pytest.approx({"H": 0.9479, "T": 0.9569}, **four)
+    assert model.bond_price(1, 3) == pytest.approx({"H": 0.8985, "T": 0.9158}, **four)
+    assert model.bond_price(2, 3) == pytest.approx({"HH": 0.9434, "HT": 0.9524, "TH": 0.9524, "TT": 0.9615}, **four)
+
+    assert [caplet_price(model, 0.05, n) for n in (1, 2, 3)] == pytest.approx([0.0, 0.002257, 0.002129], abs=5e-7)
+    assert cap_price(model, 0.05, 3) == pytest.approx(0.004386, abs=5e-7)
+
+    z = forward_radon_nikodym_process(model, 3)[3]
+    for w2, value in {"HH": 0.9858, "HT": 0.9952, "TH": 1.0047, "TT": 1.0144}.items():
+        assert z[w2 + "H"] == pytest.approx(value, **four)
+    p3 = forward_measure(model, 3)
+    for w2, value in {"HH": 0.1232, "HT": 0.1244, "TH": 0.1256, "TT": 0.1268}.items():
+        assert p3.probability(w2 + "H") == pytest.approx(value, **four)
+        assert p3.probability(w2 + "T") == pytest.approx(value, **four)
+    for prefix, p_h in {"": 0.4952, "H": 0.4976, "T": 0.4976, "HH": 0.5, "HT": 0.5, "TH": 0.5, "TT": 0.5}.items():
+        assert p3.transition_probability(prefix, "H") == pytest.approx(p_h, **four)
+
+    caplet = {w: max(model.rates[w[:2]] - 0.05, 0.0) for w in _sequences(3)}
+    martingale = [p3.conditional_expectation(caplet, n) for n in range(4)]
+    assert martingale[2]["HH"] == pytest.approx(0.01)
+    assert martingale[1] == pytest.approx({"H": 0.004976, "T": 0.0}, abs=5e-7)
+    assert martingale[0][""] == pytest.approx(0.002464, abs=5e-7)
+    assert model.bond_price(0, 3)[""] * martingale[0][""] == pytest.approx(0.002129, abs=5e-7)
+
+def test_exercise_6_5_forward_rate_martingale_ho_lee():
+    """
+    Exercise 6.5(ii) (p. 175) in the Ho-Lee model of Example 6.4.4. The book gives no answer; our
+    recomputation gives F_{0,2} = 0.04993, F_{1,2}(H) = 0.05498 and F_{1,2}(T) = 0.04498. The
+    martingale property E^3[F_{1,2}] = F_{0,2} of Exercise 6.5(i) holds, and so does the last step
+    E^3_1[F_{2,2}] = F_{1,2}, with F_{2,2} = R_2 (p. 155).
+    """
+    model = _ho_lee_model()
+    f02 = forward_rate(model, 0, 2)[""]
+    f12 = forward_rate(model, 1, 2)
+    assert f02 == pytest.approx(0.04993, abs=5e-6)
+    assert f12 == pytest.approx({"H": 0.05498, "T": 0.04498}, abs=5e-6)
+
+    p3 = forward_measure(model, 3)
+    assert p3.expectation(f12) == pytest.approx(f02)
+    f22 = forward_rate(model, 2, 2)
+    assert f22 == pytest.approx({p: model.rates[p] for p in _sequences(2)})
+    assert p3.conditional_expectation(f22, 1) == pytest.approx(f12)
+
+def test_example_6_5_5_black_derman_toy_model():
+    """
+    Example 6.5.5 (pp. 172-173): rates of Figure 6.5.1, bond prices, forward rates F_{n,2} and
+    futures prices Fut_{n,3} = E_n[R_2], with every futures price above the corresponding forward
+    rate (Remark 6.5.4). The printed F_{0,2} = 0.05147 is not reproducible: Eq. (6.3.3) gives 0.05143,
+    as do E[D_3 R_2] / B_{0,3} and the martingale property E^3[F_{1,2}] = F_{0,2} of Exercise 6.5(i);
+    the four-decimal printed bond prices give 0.05151. The test uses the recomputed value (see the
+    note in 23_futures.md).
+    """
+    model = _bdt_model()
+    expected_rates = {"": 0.05, "H": 0.06, "T": 0.04167, "HH": 0.072, "HT": 0.05, "TH": 0.05, "TT": 0.03472}
+    assert model.rates == pytest.approx(expected_rates, abs=5e-6)
+
+    four = dict(abs=5e-5)
+    assert model.bond_price(0, 2)[""] == pytest.approx(0.9064, **four)
+    assert model.bond_price(0, 3)[""] == pytest.approx(0.8620, **four)
+    assert model.bond_price(1, 2) == pytest.approx({"H": 0.9434, "T": 0.9600}, **four)
+    assert model.bond_price(1, 3) == pytest.approx({"H": 0.8893, "T": 0.9210}, **four)
+
+    f12 = forward_rate(model, 1, 2)
+    assert f12 == pytest.approx({"H": 0.06089, "T": 0.04231}, abs=5e-6)
+    f02 = forward_rate(model, 0, 2)[""]
+    assert f02 == pytest.approx(0.05143, abs=5e-6)
+    assert f02 != pytest.approx(0.05147, abs=5e-6)
+    discount = model.discount_process()
+    assert model.measure.expectation({w: discount[3][w] * model.rates[w[:2]] for w in _sequences(3)}) \
+        / model.bond_price(0, 3)[""] == pytest.approx(f02)
+    assert forward_measure(model, 3).expectation(f12) == pytest.approx(f02)
+    assert (0.9064 - 0.8620) / 0.8620 == pytest.approx(0.05151, abs=5e-6)
+
+    fut = futures_price(model, {w: model.rates[w[:2]] for w in _sequences(3)})
+    assert fut[0][""] == pytest.approx(0.05168, abs=5e-6)
+    assert fut[1] == pytest.approx({"H": 0.06100, "T": 0.04236}, abs=5e-6)
+    assert f02 < fut[0][""]
+    assert all(f12[p] < fut[1][p] for p in "HT")
+
+def test_exercise_6_6_forward_positions_and_futures():
+    """
+    Exercise 6.6 (p. 175; the futures price is E_n[S_m], see the erratum note in 23_futures.md).
+    (i) A long forward position taken at n (delivery price For_{n,m}) and sold at n+1 generates the
+    cash flow S_{n+1} - S_n B_{n+1,m} / B_{n,m}: checked against the risk-neutral value at n+1 of the
+    contract paying S_m - For_{n,m}, in the model of Example 6.3.9 with the bond maturing at 3 as the
+    asset and m = 2. (ii) With the constant rate of the Chapter 1 model and its stock as the asset,
+    (1+r)^(m-n-1) such positions generate exactly Fut_{n+1,m} - Fut_{n,m}.
+    """
+    model = _example_6_3_9_model()
+    asset = model.bond_price_process(3)
+    m = 2
+    for n in range(m):
+        K = forward_price(model, asset, n, m)
+        value_next = model.price_process({w: asset[m][w] - K[w[:n]] for w in _sequences(m)})[n + 1]
+        bond_now, bond_next = model.bond_price(n, m), model.bond_price(n + 1, m)
+        for w in _sequences(n + 1):
+            cash_flow = asset[n + 1][w] - asset[n][w[:n]] * bond_next[w] / bond_now[w[:n]]
+            assert value_next[w] == pytest.approx(cash_flow)
+
+    stock = BinomialStockModel(s0=4.0, u=2.0, d=0.5, r=0.25)
+    constant = BinomialInterestRateModel.from_head_count_rates(lambda n, k: stock.r, 3, p_tilde=stock.risk_neutral_prob[0])
+    stock_process = [{p: stock.price_path(p)[-1] for p in _sequences(n)} for n in range(4)]
+    m = 3
+    fut = futures_price(constant, stock_process[m])
+    for n in range(m):
+        bond_now, bond_next = constant.bond_price(n, m), constant.bond_price(n + 1, m)
+        for w in _sequences(n + 1):
+            cash_flow = stock_process[n + 1][w] - stock_process[n][w[:n]] * bond_next[w] / bond_now[w[:n]]
+            assert (1 + stock.r) ** (m - n - 1) * cash_flow == pytest.approx(fut[n + 1][w] - fut[n][w[:n]])

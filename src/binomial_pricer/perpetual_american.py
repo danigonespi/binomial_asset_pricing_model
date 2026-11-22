@@ -83,7 +83,7 @@ def perpetual_call_value(s: float) -> float:
         raise ValueError("Stock price s must be strictly positive.")
     return s
 
-def bellman_residual(v_func: Callable[[float], float], g_func: Callable[[float], float], s: float, K: float = 4.0) -> float:
+def bellman_residual(v_func: Callable[[float], float], g_func: Callable[[float], float], s: float) -> float:
     """
     Calculates the residual of the general perpetual Bellman equation.
     Evaluates v_func(s) - max(g_func(s), 0.8 * [0.5 * v_func(2s) + 0.5 * v_func(s/2)]).

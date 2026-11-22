@@ -66,7 +66,7 @@ class EuropeanPut(Payoff):
         self.strike = strike
 
     def compute(self, path: np.ndarray) -> float:
-        """European put option payoff: max(s - s_N, 0)."""
+        """European put option payoff: max(K - s_N, 0)."""
         return max(self.strike - path[-1], 0.0)
 
 
@@ -111,7 +111,8 @@ class AsianOption(PathDependentPayoff):
 class DelayedAsianOption(PathDependentPayoff):
     """
     Asian option with delayed averaging (starts at M+1). Exercise 2.14.
-    The state aggregate is a tuple (n, y_n) to track time and the running sum.
+    The state aggregate is a tuple (n, y_n) to track time and the running sum,
+    with y_n = 0 for 0 <= n <= M and y_n = S_{M+1} + ... + S_n for n >= M+1.
     """
     def __init__(self, strike: float, n_periods: int, m_delay: int) -> None:
         self.strike = strike
@@ -120,10 +121,11 @@ class DelayedAsianOption(PathDependentPayoff):
 
     def initial_aggregate(self, s0: float) -> tuple[int, float]:
         """
-        If M=0, the sum starts immediately with S_0.
-        Otherwise, the sum is 0.0 and we just track the current step n=0.
+        At step n=0 the running sum is 0 for every M, because the average
+        starts at S_{M+1}: S_0 never enters it, not even when M=0.
+        Exercise 2.14(i).
         """
-        return (0, 0.0 if self.m_delay > 0 else s0)
+        return (0, 0.0)
 
     def update_aggregate(self, aggregate: tuple[int, float], s_next: float) -> tuple[int, float]:
         """
