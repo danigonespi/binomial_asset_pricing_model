@@ -7,7 +7,7 @@ Chapter 6 develops a simple binomial model for interest rates and examines asset
 * **$\Omega$, $\tilde{\mathbb P}$**: $\Omega$ is the set of $2^N$ possible outcomes $\omega_1\omega_2\dots\omega_N$ of $N$ coin tosses, and $\tilde{\mathbb P}$ is a probability measure on $\Omega$ under which every sequence $\omega_1\omega_2\dots\omega_N$ has strictly positive probability (p. 144).
 * **Interest rate process $R_0,R_1,\dots,R_{N-1}$**: a sequence of random variables where $R_0$ is not random and, for $n=1,\dots,N-1$, $R_n$ depends only on the first $n$ coin tosses $\omega_1\dots\omega_n$. One dollar invested in the money market at time $n$ grows to $1+R_n$ dollars at time $n+1$; at time $n$ the rate for the period from $n$ to $n+1$ is already known (pp. 144–145).
 * **Discount process $D_n$**: defined by (6.2.2). $D_n$ depends on only the first $n-1$ coin tosses, contrary to the usual situation in which the subscript indicates the number of coin tosses on which the random variable depends (p. 145).
-* **Zero-coupon bond**: a bond that pays a specified amount, its *face value* or *par value*, at a specified time, its *maturity* (p. 143). With face value 1, $B_{n,m}$ denotes the price at time $n$ of the zero-coupon bond maturing at time $m$ (Definition 6.2.4, p. 150); a bond with face value $C$ is worth $CB_{n,m}$.
+* **Zero-coupon bond**: a bond that pays a specified amount, its *face value* or *par value*, at a specified time, its *maturity* (p. 143). With face value 1, $B_{n,m}$ denotes the price at time $n$ of the zero-coupon bond maturing at time $m$ (Definition 6.2.4, p. 150). According to (6.2.4), the price at time $m$ of the zero-coupon bond maturing at time $m$ is $B_{m,m}=1$; the face value 1 is chosen as a convenient normalization, and a bond with face value $C$ is worth $CB_{n,m}$ at time $n$ before maturity. If $n=0$, then (6.2.4) reduces to (6.2.3) (p. 150).
 * **Yield $y_m$**: the number for which $\frac{1}{B_{0,m}}=(1+y_m)^m$ — the constant rate of interest that makes one dollar invested at time zero grow to the payoff $\frac{1}{B_{0,m}}$ of the bonds it buys (p. 145). The *yield curve* is the function from the maturity variable to the yield variable (p. 143).
 * **Transition probabilities**: the conditional probabilities $\tilde{\mathbb P}\{\omega_{n+1}=\cdot\mid\omega_1,\dots,\omega_n\}$ of traversing the links of the interest rate tree (Example 6.2.1, p. 148).
 * **Conditional expectation $\tilde{\mathbb E}_n[X]$**: the conditional expectation of a random variable $X$ based on the information at time $n$, for a measure $\tilde{\mathbb P}$ under which the coin tosses need not be independent (Definition 6.2.2, p. 150).
@@ -54,9 +54,13 @@ The martingale property of the discounted bond price, for $0\le k\le n\le m$ (Re
 
 $$\tilde{\mathbb E}_k[D_nB_{n,m}]=\tilde{\mathbb E}_k\big[\tilde{\mathbb E}_n[D_m]\big]=\tilde{\mathbb E}_k[D_m]=D_kB_{k,m}$$
 
-The bond maturing one period ahead (Remark 6.2.9, p. 153):
+The price of the bond maturing one period ahead, since $\frac{D_{n+1}}{D_n}$ depends on only the first $n$ coin tosses (proof of Theorem 6.2.6, p. 152):
 
-$$B_{n,n+1}=\tilde{\mathbb E}_n\left[\frac{D_{n+1}}{D_n}\right]=\frac{D_{n+1}}{D_n}=\frac{1}{1+R_n},\qquad \frac{1}{B_{n,n+1}}=1+R_n$$
+$$B_{n,n+1}=\tilde{\mathbb E}_n\left[\frac{D_{n+1}}{D_n}\right]=\frac{D_{n+1}}{D_n}$$
+
+The payoff at time $n+1$ of an investment of 1 at time $n$ in the bond maturing at time $n+1$ (Remark 6.2.9, p. 153):
+
+$$\frac{1}{B_{n,n+1}}=\frac{1}{\tilde{\mathbb E}_n\left[\frac{D_{n+1}}{D_n}\right]}=\frac{1}{\tilde{\mathbb E}_n\left[\frac{1}{1+R_n}\right]}=\frac{1}{\frac{1}{1+R_n}}=1+R_n$$
 
 The time-zero price of the coupon-paying bond, the $n=0$ case of (6.2.9) (p. 153):
 
@@ -64,9 +68,9 @@ $$\sum_{k=0}^{m}C_kB_{0,k}=\tilde{\mathbb E}\left[\sum_{k=0}^{m}D_kC_k\right]$$
 
 ## 4. Assumptions and domain of validity
 
-* **Model built under the risk-neutral measure:** the interest rate evolution is specified directly under $\tilde{\mathbb P}$, and every asset price is then defined by the risk-neutral pricing formula. There is no actual measure and no underlying stock in this section; absence of arbitrage is a consequence of the construction (Theorem 6.2.6 and Remark 6.2.7), not an assumption checked on parameters such as $0<d<1+r<u$ (p. 144).
+* **Model built under the risk-neutral measure:** the evolution of the interest rate is described directly under $\tilde{\mathbb P}$, and the prices of zero-coupon bonds and all other fixed income assets are then determined by the risk-neutral pricing formula (p. 144). Absence of arbitrage is a consequence of this construction: discounted wealth is a martingale (Theorem 6.2.6), so the model is free of arbitrage (Remark 6.2.7, p. 152).
 * **Strictly positive probabilities:** every sequence $\omega_1\dots\omega_N$ must have strictly positive probability under $\tilde{\mathbb P}$ (pp. 144 and 150), so that the denominators $\tilde{\mathbb P}\{\omega_1=\overline\omega_1,\dots,\omega_n=\overline\omega_n\}$ in Definition 6.2.2 are nonzero.
-* **Interest rate condition (6.2.1):** it is natural to assume $R_n>0$, and this is the case to keep in mind, but the analysis requires only $R_n>-1$ for all $n$ and all $\omega_1\dots\omega_n$ — the only assumption the section makes (p. 145). It keeps every factor $1+R_n$ positive, so $D_n>0$. The statement that a zero-coupon bond is worth less than its face value before maturity holds provided the interest rate is always greater than zero (p. 143).
+* **Interest rate condition (6.2.1):** it is natural to assume $R_n>0$, and this is the case to keep in mind, but the analysis requires only $R_n>-1$ for all $n$ and all $\omega_1\dots\omega_n$ — the only assumption the section makes (p. 145). The statement that a zero-coupon bond is worth less than its face value before maturity holds provided the interest rate is always greater than zero (p. 143).
 * **Adaptedness:** $R_0$ is not random and $R_n$ depends only on $\omega_1\dots\omega_n$; consequently $D_{n+1}$ depends only on the first $n$ tosses and is "known" at time $n$, which is used repeatedly in the proof of Theorem 6.2.6 and in Remark 6.2.9.
 * **Non-independent coin tosses:** $\tilde{\mathbb P}$ need not make the tosses independent or identically distributed (Example 6.2.1), so Definition 2.3.1 does not apply; Definition 6.2.2 replaces it and satisfies all the properties of Theorem 2.3.2 (Remark 6.2.3, p. 150), except property (iv) when the tosses are not independent (see the note to Exercise 6.1).
 * **Admissible portfolios:** $\Delta_{n,m}$ is defined only for $n<m$ (the $m$-maturity bond does not exist after time $m$) and may depend only on the first $n$ coin tosses (p. 151). All coupons and other payouts of cash are reinvested in the portfolio (p. 144).
@@ -99,7 +103,7 @@ $$\sum_{k=0}^{m}C_kB_{0,k}=\tilde{\mathbb E}\left[\sum_{k=0}^{m}D_kC_k\right]$$
 
 **Coupon-paying bonds:** regarding the coupon-paying bond as a portfolio of $C_k$ zero-coupon bonds maturing at each time $k$ gives its time-zero price $\sum_{k=0}^mC_kB_{0,k}=\tilde{\mathbb E}\left[\sum_{k=0}^mD_kC_k\right]$ and its price (6.2.9) at time $n$. This generalizes formula (2.4.13) of Chapter 2 to nonconstant interest rates but constant payment quantities $C_0,C_1,\dots,C_m$ (pp. 153–154).
 
-## 6. Exercises in this section (and required examples)
+## 6. Exercises in this section
 
 * **Example 6.2.1 (Conditional expectation with nonindependent tosses) (pp. 145–150):** Assume $N=3$, so $\Omega=\{HHH,HHT,HTH,HTT,THH,THT,TTH,TTT\}$, and
 $\tilde{\mathbb P}\{HHH\}=\frac29$, $\tilde{\mathbb P}\{HHT\}=\frac19$, $\tilde{\mathbb P}\{HTH\}=\frac1{12}$, $\tilde{\mathbb P}\{HTT\}=\frac1{12}$, $\tilde{\mathbb P}\{THH\}=\frac16$, $\tilde{\mathbb P}\{THT\}=\frac1{12}$, $\tilde{\mathbb P}\{TTH\}=\frac18$, $\tilde{\mathbb P}\{TTT\}=\frac18$.
@@ -129,3 +133,4 @@ $$\psi_{n+1}(n+1)=\frac{\psi_n(n)}{2(1+r_n(n))}.$$
 * **Section 6.3 (next card):** Example 6.3.9 assigns values to the interest rates of the tree of Figure 6.2.1 and computes the bond prices $B_{n,m}$ of (6.2.4); the forward price (6.3.2), forward rates, swaps, caps and floors are all expressed through $B_{n,m}$.
 * **Section 6.4:** the $m$-forward measure is defined with the Radon-Nikodým derivative $Z_{m,m}=\frac{D_m}{B_{0,m}}$, whose expectation is 1 by (6.2.3), and (6.2.5) gives $Z_{n,m}=\frac{D_nB_{n,m}}{B_{0,m}}$ (Eq. 6.4.6).
 * **Examples 6.4.4 (Ho-Lee) and 6.5.5 (Black-Derman-Toy):** the two discrete-time short-rate models named in Section 6.1 (p. 144); both satisfy the assumptions of Exercise 6.7.
+* **Section 6.7 (Notes, p. 174):** Exercise 6.7 is taken from Duffie's text (reference [14] of the book).

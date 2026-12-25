@@ -9,7 +9,7 @@ def is_martingale(space: CoinTossSpace | PathProbabilitySpace, process: list[dic
     Uses Definition 2.4.1(i) and Eq. (2.4.2): M_n = E_n[M_{n+1}].
     """
     if len(process) != space.n_periods + 1:
-        raise ValueError("The process must have exactly N+1 steps (from 0 to N).")
+        raise ValueError(f"The process must have exactly N+1 = {space.n_periods + 1} steps (from 0 to N); got {len(process)}.")
 
     for n in range(len(process) - 1):
         expected_next = space.conditional_expectation(process[n+1], n)
@@ -27,7 +27,7 @@ def is_submartingale(space: CoinTossSpace | PathProbabilitySpace, process: list[
     Uses Definition 2.4.1(ii): M_n <= E_n[M_{n+1}].
     """
     if len(process) != space.n_periods + 1:
-        raise ValueError("The process must have exactly N+1 steps (from 0 to N).")
+        raise ValueError(f"The process must have exactly N+1 = {space.n_periods + 1} steps (from 0 to N); got {len(process)}.")
 
     for n in range(len(process) - 1):
         expected_next = space.conditional_expectation(process[n+1], n)
@@ -45,7 +45,7 @@ def is_supermartingale(space: CoinTossSpace | PathProbabilitySpace, process: lis
     Uses Definition 2.4.1(iii): M_n >= E_n[M_{n+1}].
     """
     if len(process) != space.n_periods + 1:
-        raise ValueError("The process must have exactly N+1 steps (from 0 to N).")
+        raise ValueError(f"The process must have exactly N+1 = {space.n_periods + 1} steps (from 0 to N); got {len(process)}.")
 
     for n in range(len(process) - 1):
         expected_next = space.conditional_expectation(process[n+1], n)
@@ -75,7 +75,7 @@ def is_markov(space: CoinTossSpace, process: list[dict[str, Any]]) -> bool:
     E_n[f(X_{n+1})] depends only on X_n, not on the path taken to get there.
     """
     if len(process) != space.n_periods + 1:
-        raise ValueError("The process must have exactly N+1 steps (from 0 to N).")
+        raise ValueError(f"The process must have exactly N+1 = {space.n_periods + 1} steps (from 0 to N); got {len(process)}.")
 
     for n in range(len(process) - 1):
         current = process[n]

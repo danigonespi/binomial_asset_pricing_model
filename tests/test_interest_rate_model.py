@@ -47,6 +47,7 @@ def constant_rate_model(r: float, n_periods: int, p_tilde: float) -> BinomialInt
 
 class TestValidation:
     def test_rejects_missing_rate(self):
+        """Section 6.2: R_n must be given for every sequence of n tosses, n = 0, ..., N-1."""
         measure = PathProbabilitySpace.from_coin_toss_space(CoinTossSpace(n_periods=2, p=0.5))
         with pytest.raises(ValueError, match="missing"):
             BinomialInterestRateModel({"": 0.05, "H": 0.06}, measure)
@@ -58,16 +59,19 @@ class TestValidation:
             BinomialInterestRateModel({"": 0.05, "H": 0.06, "T": -1.0}, measure)
 
     def test_rejects_zero_period_measure(self):
+        """The interest rate model needs at least one period."""
         with pytest.raises(ValueError, match="at least one period"):
             BinomialInterestRateModel({}, PathProbabilitySpace({"": 1.0}))
 
     def test_rates_cannot_be_mutated_from_outside(self):
+        """The model copies its rates, so later changes to the input dictionary do not leak in."""
         rates = {"": 0.05, "H": 0.06, "T": 0.04}
         model = BinomialInterestRateModel(rates, PathProbabilitySpace.from_coin_toss_space(CoinTossSpace(2, 0.5)))
         rates["H"] = 0.5
         assert model.rates["H"] == pytest.approx(0.06)
 
     def test_head_count_constructor_rejects_invalid_probability(self):
+        """Every path must have positive risk-neutral probability (p. 144), so p_tilde must lie in (0, 1)."""
         with pytest.raises(ValueError):
             BinomialInterestRateModel.from_head_count_rates(lambda n, k: 0.05, 3, p_tilde=1.0)
 
@@ -91,6 +95,7 @@ class TestDiscountProcess:
 
 class TestBondPrices:
     def test_bond_is_worth_its_face_value_at_maturity(self, arbitrary_model):
+        """Definition 6.2.4 (p. 150): B_{m,m} = 1."""
         for m in range(arbitrary_model.n_periods + 1):
             assert all(b == pytest.approx(1.0) for b in arbitrary_model.bond_price(m, m).values())
 
@@ -145,6 +150,7 @@ class TestBondPrices:
             assert (1 + y) ** m == pytest.approx(1 / arbitrary_model.bond_price(0, m)[""])
 
     def test_invalid_maturities_raise(self, arbitrary_model):
+        """Eq. (6.2.4) is defined for 0 <= n <= m <= N, and the yield for 1 <= m <= N."""
         with pytest.raises(ValueError):
             arbitrary_model.bond_price(3, 2)
         with pytest.raises(ValueError):
@@ -213,6 +219,7 @@ class TestPriceProcess:
             assert model.measure.expectation(discounted[n]) == pytest.approx(1.7)
 
     def test_invalid_payoffs_raise(self, arbitrary_model):
+        """Eq. (6.2.8) needs V_m on every sequence of a single length m <= N."""
         with pytest.raises(ValueError):
             arbitrary_model.price_process({})
         with pytest.raises(ValueError):
@@ -239,6 +246,7 @@ class TestCouponBond:
         assert arbitrary_model.coupon_bond_price([0.0, 0.0, 1.0], 1) == pytest.approx(arbitrary_model.bond_price(1, 2))
 
     def test_invalid_arguments_raise(self, arbitrary_model):
+        """Eq. (6.2.9) needs at least the payment C_0 and 0 <= n <= m <= N."""
         with pytest.raises(ValueError):
             arbitrary_model.coupon_bond_price([], 0)
         with pytest.raises(ValueError):
@@ -275,6 +283,7 @@ class TestHedgeWithBond:
             assert hedge.money_market[prefix] == pytest.approx(2.0 / (1 + arbitrary_model.rates[prefix]))
 
     def test_invalid_arguments_raise(self, arbitrary_model):
+        """Exercise 6.4 hedge: requires n+1 <= m <= N and the targets on every sequence of n+1 tosses."""
         with pytest.raises(ValueError):
             arbitrary_model.hedge_with_bond({"H": 1.0, "T": 0.0}, 0, 0)
         with pytest.raises(ValueError):
@@ -304,6 +313,7 @@ class TestHeadCountSecurityPrices:
             assert sum(psi[n]) == pytest.approx(model.bond_price(0, n)[""])
 
     def test_constant_rate_gives_binomial_weights(self):
+        """Exercise 6.7 with a constant rate r: psi_n(k) = C(n, k) 2^(-n) (1+r)^(-n)."""
         r = 0.04
         psi = head_count_security_prices(lambda n, k: r, 5)
         for n in range(6):
@@ -311,6 +321,7 @@ class TestHeadCountSecurityPrices:
                 assert psi[n][k] == pytest.approx(math.comb(n, k) * 0.5 ** n / (1 + r) ** n)
 
     def test_edge_cases(self):
+        """Exercise 6.7: psi_0(0) = 1, and a negative number of periods is rejected."""
         assert head_count_security_prices(self.generic_rates, 0) == [[1.0]]
         with pytest.raises(ValueError):
             head_count_security_prices(self.generic_rates, -1)
@@ -332,12 +343,14 @@ class TestRateConstructors:
         assert r(2, 2) == pytest.approx(0.12)
 
     def test_calibration_lengths_are_checked(self):
+        """Examples 6.4.4 and 6.5.5: the calibration constants are a = (a_0, ..., a_{N-1}) and b = (b_1, ..., b_{N-1})."""
         with pytest.raises(ValueError, match="b_1"):
             ho_lee_rates([0.05, 0.04], [0.01, 0.01])
         with pytest.raises(ValueError):
             black_derman_toy_rates([], [])
 
     def test_nodes_out_of_range_raise(self):
+        """r_n(k) is defined only for 0 <= n < N and 0 <= k <= n."""
         r = ho_lee_rates([0.05, 0.045], [0.01])
         with pytest.raises(ValueError):
             r(2, 0)
@@ -345,6 +358,7 @@ class TestRateConstructors:
             r(1, 2)
 
     def test_head_count_model_recombines_in_the_number_of_heads(self):
+        """Exercise 6.7 setting: R_n depends only on #H, and every path of the Ho-Lee model has probability 1/8."""
         model = BinomialInterestRateModel.from_head_count_rates(ho_lee_rates([0.05, 0.045, 0.04], [0.01, 0.01]), 3)
         assert model.rates["HT"] == model.rates["TH"]
         assert model.measure.probability("HTH") == pytest.approx(1 / 8)

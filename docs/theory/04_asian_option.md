@@ -1,48 +1,41 @@
 ## 1. Concept and context
 
-Exercise 1.8 introduces an Asian option, which is a path-dependent financial derivative whose final payoff is based on the average stock price over the life of the contract, rather than depending solely on the final price. The conceptual objective of this exercise is to apply the computational reduction techniques (seen in Section 1.3) by introducing a new cumulative state variable (the sum of past prices) so that the backward pricing algorithm remains efficient (Section 1.6, pp. 22-23).
+Exercise 1.8 introduces an Asian option, which is like a European call except that its payoff is based on the average stock price rather than the final stock price (Section 1.6, p. 22). The exercise asks to price it with functions $v_n(s, y)$ of the current stock price and the sum of the stock prices to date, in the spirit of the computational reduction of Section 1.3, where the lookback option of Example 1.3.2 was priced with functions $v_n(s, m)$ of the stock price and its maximum to date.
 
 ## 2. Formal definitions
 
-* **$S_0$**: Initial stock price.
-* **$u, d$**: Up and down factors of the stock price, respectively.
-* **$r$**: Constant interest rate per period.
-* **$\tilde{p}, \tilde{q}$**: Risk-neutral probabilities.
-* **$n$**: Time index or period.
-* **$K$**: Strike price.
-* **$S_k$**: Stock price at time $k$.
-* **$Y_n$**: Cumulative sum of the stock prices between time zero and time $n$.
-* **$v_n(s, y)$**: Price of the Asian option at time $n$, conditioned on the current stock price being $S_n = s$ and the cumulative sum of prices being $Y_n = y$.
-* **$\Delta_n(s, y)$**: Number of shares of the underlying stock that the replicating portfolio must hold at time $n$ if $S_n = s$ and $Y_n = y$.
+* **$S_0$, $u$, $d$, $r$**: The parameters of the three-period model: $S_0 = 4$, $u = 2$, $d = \frac{1}{2}$ (Example 1.2.1) and $r = \frac{1}{4}$, so that $\tilde{p} = \tilde{q} = \frac{1}{2}$ (p. 22).
+* **$K$**: Strike price, $K = 4$.
+* **$Y_n$**: For $n = 0, 1, 2, 3$, the sum of the stock prices between times zero and $n$ (p. 22).
+* **$v_n(s, y)$**: The price of the Asian option at time $n$ if $S_n = s$ and $Y_n = y$ (p. 22).
+* **$\delta_n(s, y)$**: The number of shares of stock that should be held by the replicating portfolio at time $n$ if $S_n = s$ and $Y_n = y$ (p. 22).
 
 ## 3. Key equations
 
-*(Note: The author does not assign explicit equation numbers within this specific exercise. The mathematical definitions formulated in the problem statement are presented with the exact notation).*
+*(Note: The author does not assign equation numbers within this exercise. The formulas printed in the problem statement are presented with the exact notation.)*
 
 $$Y_n = \sum_{k=0}^n S_k$$
 
-$$v_3(s, y) = \left(\frac{y}{4} - 4\right)^+$$
+$$v_3(s, y) = \left(\frac{1}{4}y - 4\right)^+$$
 
 ## 4. Assumptions and domain of validity
 
-* The exercise assumes the validity of the standard parameters of the binomial model presented in Example 1.2.1 ($0 < d < 1+r < u$).
-* Given that the option payoff depends on the historical average, the reduction of the pricing model strictly requires including both the current stock price ($S_n$) and the historical sum ($Y_n$). Omitting the variable $Y_n$ would invalidate the algorithm, as the path dependency would prevent calculating the final payoff correctly without knowing the complete path of coin tosses.
+* **Model:** The three-period model of Example 1.2.1 ($S_0 = 4$, $u = 2$, $d = \frac{1}{2}$), with the interest rate $r = \frac{1}{4}$ taken in the exercise, which satisfies $0 < d < 1 + r < u$ (p. 22).
+* **State variables:** The exercise describes the price at time $n$ through the pair $(S_n, Y_n)$: $v_n(s, y)$ is the price if $S_n = s$ and $Y_n = y$, and the payoff at time three is a function of $Y_3$ (p. 22).
 
 ## 5. Theorems and proof outline
 
-Not covered in this section (being a practical modeling exercise, it does not introduce formal theorems or its own mathematical proofs).
+Not covered in this section (being an exercise, it does not introduce theorems or proofs of its own).
 
 ## 6. Exercises in this section
 
-* **Exercise 1.8 (Asian option):** Based on the three-period model of Example 1.2.1 where $S_0=4$, $u=2$, $d=1/2$, $r=1/4$, and where the risk-neutral probabilities turn out to be $\tilde{p}=\tilde{q}=1/2$. It is defined that $Y_n = \sum_{k=0}^n S_k$. Consider an Asian call option that expires at $n=3$ with strike price $K=4$, whose final payoff is $\left(\frac{Y_3}{4} - 4\right)^+$. Defining $v_n(s, y)$ as the price of this option at time $n$ if $S_n = s$ and $Y_n = y$, the exercise exclusively asks to:
+* **Exercise 1.8 (Asian option) (p. 22):** Consider the three-period model of Example 1.2.1, with $S_0 = 4$, $u = 2$, $d = \frac{1}{2}$, and take the interest rate $r = \frac{1}{4}$, so that $\tilde{p} = \tilde{q} = \frac{1}{2}$. For $n = 0, 1, 2, 3$, define $Y_n = \sum_{k=0}^n S_k$ to be the sum of the stock prices between times zero and $n$. Consider an Asian call option that expires at time three and has strike $K = 4$ (i.e., whose payoff at time three is $\left(\frac{1}{4}Y_3 - 4\right)^+$). This is like a European call, except the payoff of the option is based on the average stock price rather than the final stock price. Let $v_n(s, y)$ denote the price of this option at time $n$ if $S_n = s$ and $Y_n = y$. In particular, $v_3(s, y) = \left(\frac{1}{4}y - 4\right)^+$.
 1. Develop an algorithm for computing $v_n$ recursively. In particular, write a formula for $v_n$ in terms of $v_{n+1}$.
-2. Apply the algorithm developed in (i) to compute $v_0(4, 4)$, which is the price of the Asian option at time zero.
-3. Provide a formula for $\Delta_n(s, y)$, the number of shares of the underlying stock that must be held in the replicating portfolio at time $n$ if $S_n = s$ and $Y_n = y$.
-
-
+2. Apply the algorithm developed in (i) to compute $v_0(4, 4)$, the price of the Asian option at time zero.
+3. Provide a formula for $\delta_n(s, y)$, the number of shares of stock that should be held by the replicating portfolio at time $n$ if $S_n = s$ and $Y_n = y$.
 
 ## 7. Cross-references
 
-* **Section 1.2 (Example 1.2.1):** The exercise directly imports the structure and numerical values of the binomial tree presented in this basic example.
-* **Section 1.3 (Computational Considerations):** This exercise directly applies the reasoning presented in Example 1.3.2 (Lookback Option), requiring state grouping through an additional cumulative variable to avoid the exponential complexity calculation of all coin toss paths.
-* **Chapter 2 (Markov Processes):** The definition of the functions $v_n(s,y)$ rigorously anticipates the use of two-dimensional state vectors in Markov Processes, which the author mathematically formalizes in Section 2.5 and exemplifies in Exercises 2.13 and 2.14 with this same Asian option.
+* **Example 1.2.1 (02_multiperiod_model.md):** The three-period stock price tree used by the exercise.
+* **Section 1.3 (03_computational_reduction.md):** The state reduction of Example 1.3.2, where the lookback option is priced with functions $v_n(s, m)$; the exercise applies the same idea with the sum $Y_n$ in place of the maximum $M_n$.
+* **Section 2.5 (08_markov_processes.md):** Exercise 2.13 considers an $N$-period Asian option with payoff $f\big(\frac{1}{N+1}\sum_{n=0}^N S_n\big)$ and shows that $(S_n, Y_n)$ is Markov, and Exercise 2.14 treats an Asian option whose average starts at time $M+1$.

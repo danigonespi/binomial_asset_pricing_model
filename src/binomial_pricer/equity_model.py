@@ -3,6 +3,11 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class BinomialStockModel:
+    """
+    Binomial stock model with constant up factor u, down factor d and interest
+    rate r (Sections 1.1-1.2). Immutable, so the no-arbitrage check made at
+    construction cannot be bypassed later.
+    """
     s0: float
     u: float
     d: float

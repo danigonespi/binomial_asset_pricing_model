@@ -74,6 +74,9 @@ class StochasticVolatilityModel:
 
     @property
     def n_periods(self) -> int:
+        """
+        Number N of periods, the length of the longest sequence in stock_prices.
+        """
         return max(len(w) for w in self.stock_prices)
 
     def node_model(self, prefix: str) -> BinomialStockModel:

@@ -78,6 +78,7 @@ class TestForwardPrice:
         assert forward_price(rate_model, asset, 0, 3)[""] == pytest.approx(1.25 ** 3 * 4.0)
 
     def test_invalid_times_raise(self, model):
+        """Eq. (6.3.2) is defined for 0 <= n <= m <= N, and the asset price must be known at time n."""
         with pytest.raises(ValueError):
             forward_price(model, model.bond_price_process(3), 2, 1)
         with pytest.raises(ValueError):
@@ -112,6 +113,7 @@ class TestForwardRates:
             assert_martingale_up_to(measure, process)
 
     def test_invalid_times_raise(self, model):
+        """Definition 6.3.4 and Theorem 6.3.5 require 0 <= n <= m <= N-1."""
         with pytest.raises(ValueError):
             forward_rate(model, 0, 3)
         with pytest.raises(ValueError):
@@ -146,6 +148,7 @@ class TestSwaps:
         assert swap_rate(model, 1) == pytest.approx(model.rates[""])
 
     def test_invalid_number_of_periods_raises(self, model):
+        """Definition 6.3.6: an m-period swap needs 1 <= m <= N."""
         with pytest.raises(ValueError):
             swap_price(model, 0.05, 0)
         with pytest.raises(ValueError):
@@ -166,6 +169,7 @@ class TestCapsAndFloors:
             assert cap_price(model, sr, m) == pytest.approx(floor_price(model, sr, m))
 
     def test_cap_is_a_sum_of_caplets_and_decreases_with_the_strike(self, model):
+        """Eq. (6.3.7): the cap is the sum of its caplets, is non-increasing in K and worthless when K exceeds every rate."""
         strikes = [0.0, 0.02, 0.04, 0.06, 0.2]
         caps = [cap_price(model, K, 3) for K in strikes]
         assert all(caps[i] >= caps[i + 1] for i in range(len(caps) - 1))
@@ -225,6 +229,7 @@ class TestForwardMeasure:
             assert measure.probability(w) == pytest.approx(model.measure.probability(w))
 
     def test_invalid_maturity_raises(self, model):
+        """Definition 6.4.1 requires 1 <= m <= N."""
         with pytest.raises(ValueError):
             forward_measure(model, 0)
         with pytest.raises(ValueError):
@@ -283,6 +288,7 @@ class TestFutures:
             assert forward_price(rate_model, asset, 0, m)[""] == pytest.approx(futures_price(rate_model, asset[m])[0][""])
 
     def test_invalid_input_raises(self, model):
+        """Eq. (6.5.2): the asset price S_m at delivery must be given on every sequence of m tosses."""
         with pytest.raises(ValueError):
             futures_price(model, {})
         with pytest.raises(ValueError):

@@ -141,23 +141,27 @@ VALID_JOINT_CASES = [(4, 2, 0), (4, 2, 2), (6, 2, -2), (6, 4, 2), (8, 2, 0), (8,
 
 @pytest.mark.parametrize("p", [0.2, 0.5, 0.65, 0.9])
 def test_joint_distribution_asymmetric_matches_brute_force(p):
+    """Exercise 5.5(ii): the closed form agrees with brute-force enumeration for several values of p."""
     for n, m, b in VALID_JOINT_CASES:
         exact = joint_distribution_walk_and_maximum_asymmetric(n, m, b, p)
         brute = joint_distribution_walk_and_maximum_brute_force(n, m, b, p=p)
         assert math.isclose(exact, brute, rel_tol=1e-9)
 
 def test_joint_distribution_asymmetric_reduces_to_symmetric_formula_at_p_half():
+    """Exercise 5.5: with p = 1/2 the asymmetric formula reduces to the symmetric one of Exercise 5.5(i)."""
     for n, m, b in VALID_JOINT_CASES:
         assert math.isclose(joint_distribution_walk_and_maximum_asymmetric(n, m, b, 0.5),
                             joint_distribution_walk_and_maximum(n, m, b), rel_tol=1e-12)
 
 def test_joint_distribution_asymmetric_is_invariant_under_p_swap_when_b_is_zero():
+    """Exercise 5.5(ii): for b = 0 every path in the event has weight p^(n/2) q^(n/2), symmetric in p and q."""
     for n, m, b in [(4, 2, 0), (8, 2, 0), (8, 4, 0)]:
         for p in (0.2, 0.35, 0.8):
             assert math.isclose(joint_distribution_walk_and_maximum_asymmetric(n, m, b, p),
                                 joint_distribution_walk_and_maximum_asymmetric(n, m, b, 1.0 - p), rel_tol=1e-12)
 
 def test_joint_distribution_asymmetric_rejects_invalid_arguments():
+    """Exercise 5.5: p must lie in (0, 1) and n must be even."""
     with pytest.raises(ValueError):
         joint_distribution_walk_and_maximum_asymmetric(4, 2, 0, 0.0)
     with pytest.raises(ValueError):

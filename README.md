@@ -4,7 +4,7 @@ Python implementation of financial derivative pricing models based on the theore
 
 ## Project Status: Milestones Achieved
 
-### Chapter 1 — The Binomial Asset Pricing Model
+### Chapter 1 — The Binomial No-Arbitrage Pricing Model
 
 The core pricing engine is complete and validated, covering the fundamentals of the multi-period binomial model:
 
@@ -20,12 +20,12 @@ The probabilistic machinery underlying Chapter 1's pricing formulas is now forma
 * **Finite Probability Space:** `probability_space.py` introduces `CoinTossSpace`, encapsulating $\Omega_N$, its probability measure, distribution, expectation, and conditional expectation (Definition 2.3.1). It is deliberately decoupled from `BinomialStockModel` — probability (real-world or risk-neutral) is a property of the measure, not of the price process, mirroring Shreve's own separation of the two concepts.
 * **Stochastic Property Validators:** `stochastic_properties.py` provides `is_martingale`, `is_submartingale`, `is_supermartingale`, and `is_markov` (both one-dimensional and $K$-dimensional) — standalone computational checks for the properties Shreve proves algebraically in Theorems 2.4.4, 2.4.5, and 2.5.8.
 * **New Path-Dependent Payoff:** `DelayedAsianOption` implements the delayed-averaging Asian option of Exercise 2.14, reusing the same `PathDependentPayoff` interface from Chapter 1 without any change to the pricing engines.
-* **Extended Theorem Validation:** The golden-example test suite now verifies, against the engines already built in Chapter 1: the divergence between real-world and risk-neutral expectations (Exercise 2.2); the five fundamental properties of conditional expectation (Theorem 2.3.2); the martingale property of the discounted stock price and of the discounted self-financing wealth process (Theorems 2.4.4 and 2.4.5); the exact equivalence between Chapter 1's backward-recursion algorithm and the risk-neutral pricing formula (Exercise 2.8); put-call parity and the chooser option (Exercises 2.11 and 2.12); and the Markov vs. non-Markov distinction, including the book's own running-maximum counterexample (Example 2.5.4) and the Asian-option Markov proofs (Exercises 2.7, 2.13, 2.14).
+* **Extended Theorem Validation:** The golden-example test suite now verifies, against the engines already built in Chapter 1: the divergence between real-world and risk-neutral expectations (Exercise 2.2); the five fundamental properties of conditional expectation (Theorem 2.3.2); the martingale property of the discounted stock price and of the discounted self-financing wealth process (Theorems 2.4.4 and 2.4.5); the exact equivalence between Chapter 1's backward-recursion algorithm and the risk-neutral pricing formula (Exercise 2.8); put-call parity and the chooser option (Exercises 2.11 and 2.12); and the Markov vs. non-Markov distinction, including the book's own running-maximum counterexample (Example 2.5.4), a martingale that is not Markov (Exercise 2.7) and the Asian-option Markov proofs (Exercises 2.13, 2.14).
 
 ### Chapter 3 — State Prices
 
-* **Static Change of Measure:** Formalizes the Radon-Nikodym derivative $Z(\omega)$ and the state price density $\zeta(\omega)$ to execute a change of measure over the entire multiperiod tree, eliminating the need to solve replication equations directly (Section 3.1).
-* **Dynamic Change of Measure:** Derives the Radon-Nikodym derivative process $Z_n$, which is a martingale under the actual measure (Theorem 3.2.1), and the state price density process $\zeta_n = Z_n/(1+r)^n$, which is **not** a martingale — dividing a martingale by a deterministic, strictly increasing discount factor makes it a supermartingale — to price intermediate nodes via the three-equality chain of Theorem 3.2.7 (Section 3.2).
+* **Static Change of Measure:** Formalizes the Radon-Nikodým derivative $Z(\omega)$ and the state price density $\zeta(\omega)$ to execute a change of measure over the entire multiperiod tree, eliminating the need to solve replication equations directly (Section 3.1).
+* **Dynamic Change of Measure:** Derives the Radon-Nikodým derivative process $Z_n$, which is a martingale under the actual measure (Theorem 3.2.1), and the state price density process $\zeta_n = Z_n/(1+r)^n$, which is **not** a martingale — dividing a martingale by a deterministic, strictly increasing discount factor makes it a supermartingale — to price intermediate nodes via the three-equality chain of Theorem 3.2.7 (Section 3.2).
 * **Capital Asset Pricing:** Decouples optimal investment into a static Lagrangian constraint over terminal wealth states followed by standard replication. Implements exact closed-form solvers for the Logarithmic and Power utilities, a generic `scipy.optimize.brentq` solver for the general non-linear case, and a dedicated threshold-based solver for the non-differentiable Goal (probability-maximization) utility of Exercise 3.9, whose step-function marginal utility cannot be inverted continuously (Section 3.3).
 * **Cross-Validation:** Golden examples guarantee numeric adherence between the generic `brentq` optimal-inversion algorithm and the closed-form Power-utility solution (Exercise 3.7); the closed-form Logarithmic-utility solution is validated independently via Example 3.3.2.
 
@@ -41,7 +41,7 @@ The probabilistic machinery underlying Chapter 1's pricing formulas is now forma
 
 * **Random Walk and First Passage Times:** `random_walk.py` studies the symmetric random walk $M_n$ as a purely probabilistic object, with no dependency on `BinomialStockModel`. It provides the walk, the first passage time $\tau_m$ (Eq. 5.2.1), the exponential martingale of Lemma 5.2.1, the closed-form moment-generating function $\mathbb{E}\alpha^{\tau_m}$ (Theorem 5.2.3) and the exact distribution of $\tau_1$ for any up-step probability $p$ (Theorem 5.2.5).
 * **Reflection Principle:** the same distribution is recomputed by pure path counting (Section 5.3) in a function that shares no code with the moment-generating-function route, so their agreement is a genuine cross-validation. The reflected-path formula of Exercise 5.5(i) for the joint law of the walk and its running maximum is extended to asymmetric walks (Exercise 5.5(ii)): the number of paths in the event is independent of $p$, and every path ending at $b$ has exponents $(n+b)/2$ and $(n-b)/2$ on $p$ and $q$.
-* **Perpetual American Options:** `perpetual_american.py` gives the closed-form value, consumption and hedge of the perpetual American put (Section 5.4, Exercises 5.7 and 5.9, with the strike generalised through the smooth-pasting condition $s_B=K/2$, $B=(K/2)^2$) and the perpetual call of Exercise 5.8, together with a Bellman-equation residual (Eq. 5.4.16). Eq. (5.7.3) is printed in the book with a factor $\tfrac12$ missing on one term; the implementation uses the symmetric continuation value of Eq. (5.4.13).
+* **Perpetual American Options:** `perpetual_american.py` gives the closed-form value, consumption and hedge of the perpetual American put (Section 5.4, Exercises 5.7 and 5.9, with the strike generalized through the smooth-pasting condition $s_B=K/2$, $B=(K/2)^2$) and the perpetual call of Exercise 5.8, together with a Bellman-equation residual (Eq. 5.4.16). Eq. (5.7.3) is printed in the book with a factor $\tfrac12$ missing on one term; the implementation uses the symmetric continuation value of Eq. (5.4.13).
 * **Cross-Validation:** golden examples reproduce the first passage probabilities of p. 126, Figure 5.3.1, the policy values of p. 130, Figure 5.4.1 and the finite-horizon prices of Exercise 5.6 (0.80, 0.928, 0.96896). Generic tests check that Chapter 4's `AmericanEngine` converges monotonically to the perpetual put formula as the expiration grows, and that the perpetual call is never exercised early.
 
 ### Chapter 6 — Interest-Rate-Dependent Assets
@@ -58,12 +58,18 @@ The codebase is organized to clearly separate mathematical theory from implement
 
 * **`docs/theory/`**: Theoretical notes in Markdown format. Chapter 1 covers the one-period and multi-period models, computational state reduction, and Asian options (`01`–`04`). Chapter 2 covers finite probability spaces, conditional expectations, martingales, and Markov processes (`05`–`08`). Chapter 3 covers the static and dynamic change of measure and capital asset pricing (`09`–`11`). Chapter 4 covers American derivatives, stopping times, and American calls (`12`–`15`). Chapter 5 covers first passage times, the reflection principle, and the perpetual American put (`16`–`18`). Chapter 6 covers the stochastic volatility, random interest rate exercises of Chapters 1–3, the binomial interest rate model, fixed-income derivatives, forward measures, and futures (`19`–`23`).
 * **`src/binomial_pricer/`**: Main source code. Contains the model classes, the tree generator (`lattice.py`), the payoff hierarchy (`payoffs.py`), the pricing engines (`engines.py`, `american_engine.py`), the finite probability spaces with independent and non-independent coin tosses (`probability_space.py`), the martingale/Markov/stopping-time validators (`stochastic_properties.py`), the state price density and its process (`state_prices.py`), the optimal-investment utility solvers (`optimal_investment.py`), the random walk and first passage machinery (`random_walk.py`), the perpetual American options (`perpetual_american.py`), the stock model with node-dependent volatility and interest rate (`stochastic_volatility.py`), the binomial interest rate model (`interest_rate_model.py`), and the fixed-income derivatives, forward measures and futures (`fixed_income.py`).
-* **`tests/`**: Unit and integration testing suite. Each `test_<module>.py` exercises its module with generic parameters, while `test_golden_examples.py` reproduces the exact examples and exercises of the book, always cross-validating two independent computation routes.
+* **`tests/`**: Unit and integration testing suite. Each `test_<module>.py` exercises its module with generic parameters, while `test_golden_examples.py` reproduces the exact examples and exercises of the book, cross-validating them, whenever possible, through two independent computation routes.
 * **`shreve_v1_notebook.ipynb`**: Jupyter Notebook for model analysis, sensitivity studies, and visualization, covering Chapters 1 to 6.
 
 ## Requirements and Usage
 
-The project uses Python 3.10+ and leverages strict typing (Type Hints).
+The project uses Python 3.10+ and leverages strict typing (Type Hints). Its dependencies (`numpy`, `scipy`, `matplotlib` and `pytest`) are declared in `pyproject.toml`.
+
+Install the package in editable mode from the repository root, so that both the tests and the notebook import it as `binomial_pricer`:
+
+```bash
+pip install -e .
+```
 
 To run the mathematical and computational validation suite:
 

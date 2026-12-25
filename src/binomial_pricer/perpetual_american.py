@@ -26,7 +26,7 @@ def perpetual_put_boundary(K: float = 4.0) -> tuple[float, float]:
     via the smooth pasting condition for an arbitrary strike K > 0.
     """
     if K <= 0:
-        raise ValueError("Strike K must be strictly positive.")
+        raise ValueError(f"Strike K must be strictly positive (K={K}).")
         
     s_b = K / 2.0
     b = (K / 2.0) ** 2
@@ -39,7 +39,7 @@ def perpetual_put_value(s: float, K: float = 4.0) -> float:
     Uses Eq. (5.7.7), generalizing Eq. (5.4.11) for an arbitrary K.
     """
     if s <= 0:
-        raise ValueError("Stock price s must be strictly positive.")
+        raise ValueError(f"Stock price s must be strictly positive (s={s}).")
         
     s_b, b = perpetual_put_boundary(K)
     
@@ -52,9 +52,9 @@ def perpetual_put_consumption(s: float, K: float = 4.0) -> float:
     """
     Calculates the consumption c(s) for the hedging portfolio of the perpetual put.
     
-    Uses Eq. (5.7.3), corrected for the missing 1/2 factor in the first term 
-    present in the book's printed edition, ensuring mathematical consistency 
-    with the symmetric Bellman continuation value of Eq. (5.4.12)/(5.4.13).
+    Uses Eq. (5.7.3), corrected for the factor 1/2 that the printed edition
+    omits on the second term, v(s/2): the consumption of Eq. (4.2.8) and the
+    symmetric continuation value of Eqs. (5.4.12)-(5.4.13) weight both terms by 1/2.
     """
     v_s = perpetual_put_value(s, K)
     v_up = perpetual_put_value(2.0 * s, K)
@@ -80,7 +80,7 @@ def perpetual_call_value(s: float) -> float:
     Uses the result of Exercise 5.8(i), where v(s) = s.
     """
     if s <= 0:
-        raise ValueError("Stock price s must be strictly positive.")
+        raise ValueError(f"Stock price s must be strictly positive (s={s}).")
     return s
 
 def bellman_residual(v_func: Callable[[float], float], g_func: Callable[[float], float], s: float) -> float:

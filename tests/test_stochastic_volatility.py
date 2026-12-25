@@ -46,20 +46,24 @@ class TestValidation:
             StochasticVolatilityModel(stock, rates)
 
     def test_rejects_missing_prices_or_rates(self):
+        """Exercise 1.9: S_n is needed at every node up to time N and r_n at every node up to time N-1."""
         with pytest.raises(ValueError, match="stock_prices"):
             StochasticVolatilityModel({"": 4.0, "H": 8.0}, {"": 0.1})
         with pytest.raises(ValueError, match="rates"):
             StochasticVolatilityModel({"": 4.0, "H": 8.0, "T": 2.0}, {})
 
     def test_rejects_non_positive_price(self):
+        """Stock prices must be strictly positive."""
         with pytest.raises(ValueError, match="strictly positive"):
             StochasticVolatilityModel({"": 0.0, "H": 8.0, "T": 2.0}, {"": 0.1})
 
     def test_rejects_zero_periods(self):
+        """The model needs at least one period."""
         with pytest.raises(ValueError, match="at least one period"):
             StochasticVolatilityModel({"": 4.0}, {})
 
     def test_rejects_incomplete_payoff(self, arbitrary_model):
+        """Exercise 1.9(i): the payoff V_N must be given on every sequence of N tosses."""
         with pytest.raises(ValueError):
             arbitrary_model.replicate({"HHH": 1.0})
 
@@ -84,6 +88,7 @@ class TestReductionToChapter1:
             assert result.delta_grid[prefix] == pytest.approx(delta)
 
     def test_constant_parameters_give_independent_tosses(self):
+        """With constant u, d, r the risk-neutral measure is that of independent tosses with p_tilde of Eq. (1.1.8)."""
         stock_model = BinomialStockModel(s0=5.0, u=1.4, d=0.8, r=0.1)
         model = StochasticVolatilityModel(*trees_from_constant_model(stock_model, 3))
         p_tilde, _ = stock_model.risk_neutral_prob
@@ -143,10 +148,12 @@ class TestPricingRoutes:
         assert is_martingale(actual, z_process)
 
     def test_actual_measure_must_match_the_number_of_periods(self, arbitrary_model):
+        """Eq. (3.1.1): Z is defined only for measures on the same Omega."""
         with pytest.raises(ValueError):
             arbitrary_model.radon_nikodym_process(CoinTossSpace(n_periods=2, p=0.5))
 
     def test_node_model_exposes_the_local_parameters(self, arbitrary_model):
+        """Exercise 1.9: each node carries its own S_n, u_n, d_n and r_n."""
         node = arbitrary_model.node_model("H")
         assert node.s0 == pytest.approx(arbitrary_model.stock_prices["H"])
         assert node.s0 * node.u == pytest.approx(arbitrary_model.stock_prices["HH"])

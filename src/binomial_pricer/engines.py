@@ -1,27 +1,35 @@
-import numpy as np
 from typing import Literal, Any
 from dataclasses import dataclass, field
 
 from .equity_model import BinomialStockModel
-from .payoffs import Payoff, PathDependentPayoff
+from .payoffs import Payoff
 from .lattice import RecombiningLattice
 
 StateKey = tuple[int, float] | tuple[int, float, Any] | str
 
 @dataclass
 class PricingResult:
+    """
+    Output of the pricing engines: the time-zero price V_0, the time-zero hedge
+    Delta_0, and the price V_n and hedge Delta_n at every node, keyed by the
+    sequence of tosses (PricingEngine) or by the reduced state (ReducedStateEngine).
+    """
     v0: float
     delta0: float
     value_grid: dict[StateKey, float] = field(default_factory=dict)
     delta_grid: dict[StateKey, float] = field(default_factory=dict)
 
 class PricingEngine:
+    """
+    Brute-force engine: enumerates the 2^N sequences of tosses and prices by
+    backward induction on the full (non-recombined) tree (Section 1.2).
+    """
     def price(self, model: BinomialStockModel, payoff: Payoff, n_periods: int,
               position: Literal["short", "long"] = "short") -> PricingResult:
         """
         Calculates the arbitrage-free price and the hedge using backward induction.
         The complete symmetric recursive case (including T) is proved in Exercise 1.4.
-        Uses Eq. (1.2.18), Eq. (1.2.16) and Eq. (1.2.17)
+        Uses Eq. (1.2.16) and Eq. (1.2.17) (Theorem 1.2.2).
         """
         lattice = RecombiningLattice(n_periods)
         value_grid = {}
@@ -64,6 +72,10 @@ class PricingEngine:
 
 
 class ReducedStateEngine:
+    """
+    State-reduction engine: prices on the recombining states (n, s) or
+    (n, s, aggregate) instead of the 2^N sequences of tosses (Section 1.3).
+    """
     def price(self, model: BinomialStockModel, payoff: Payoff, n_periods: int,
               position: Literal["short", "long"] = "short") -> PricingResult:
         """

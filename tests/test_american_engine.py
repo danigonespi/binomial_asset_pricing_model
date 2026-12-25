@@ -88,6 +88,7 @@ def test_deep_otm_american_matches_european(arbitrary_model):
         assert c == pytest.approx(0.0)
 
 def test_american_engine_long_position_inverts_delta(arbitrary_model):
+    """Exercise 1.6 convention in the American engine: hedging the long position negates the delta at every node."""
     payoff = EuropeanPut(strike=10.5)
     n_periods = 2
     

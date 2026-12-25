@@ -51,6 +51,7 @@ def test_z_at_zero_periods_is_trivially_one():
 
 
 def test_mismatched_n_periods_raises_value_error():
+    """Eq. (3.1.1): both measures must be defined on the same Omega."""
     with pytest.raises(ValueError):
         radon_nikodym_derivative(CoinTossSpace(3, 0.5), CoinTossSpace(2, 0.5))
 
@@ -67,6 +68,7 @@ def test_zeta_equals_z_discounted_for_arbitrary_model():
 
 
 def test_passing_precomputed_z_dict_matches_recomputing_it():
+    """Eq. (3.1.9): reusing a precomputed Z gives the same zeta as recomputing it."""
     actual = CoinTossSpace(n_periods=3, p=0.4)
     rn = CoinTossSpace(n_periods=3, p=0.6)
     z = radon_nikodym_derivative(actual, rn)
@@ -76,6 +78,7 @@ def test_passing_precomputed_z_dict_matches_recomputing_it():
 
 
 def test_zeta_is_strictly_positive():
+    """Eq. (3.1.9): zeta(omega) > 0 because Z(omega) > 0 (Theorem 3.1.1(i))."""
     actual = CoinTossSpace(n_periods=3, p=0.4)
     rn = CoinTossSpace(n_periods=3, p=0.6)
     zeta = state_price_density(actual, rn, r=0.1)
@@ -142,6 +145,7 @@ def test_z_process_is_a_martingale_under_actual_measure():
 
     
 def test_zeta_process_matches_definition_for_arbitrary_step():
+    """Eq. (3.2.7): zeta_n = Z_n / (1+r)^n at every step."""
     n_periods, r = 4, 0.1
     actual = CoinTossSpace(n_periods=n_periods, p=0.3)
     rn = CoinTossSpace(n_periods=n_periods, p=0.7)
@@ -153,6 +157,7 @@ def test_zeta_process_matches_definition_for_arbitrary_step():
 
 
 def test_zeta_process_terminal_step_matches_static_state_price_density():
+    """Eqs. (3.1.9) and (3.2.7): zeta_N coincides with the state price density zeta."""
     n_periods, r = 3, 0.2
     actual = CoinTossSpace(n_periods=n_periods, p=0.45)
     rn = CoinTossSpace(n_periods=n_periods, p=0.55)
@@ -162,6 +167,7 @@ def test_zeta_process_terminal_step_matches_static_state_price_density():
 
 
 def test_price_at_maturity_equals_the_payoff_itself():
+    """Eq. (3.2.6) at n = N: V_N is the payoff itself."""
     n_periods = 3
     actual = CoinTossSpace(n_periods=n_periods, p=0.4)
     rn = CoinTossSpace(n_periods=n_periods, p=0.6)
@@ -191,6 +197,7 @@ def test_price_at_time_zero_matches_the_static_state_price_formula():
 
 
 def test_step_out_of_range_raises_value_error():
+    """Eq. (3.2.6) is defined for 0 <= n <= N."""
     n_periods = 3
     actual = CoinTossSpace(n_periods=n_periods, p=0.5)
     rn = CoinTossSpace(n_periods=n_periods, p=0.5)

@@ -28,7 +28,7 @@ def first_passage_time(path: np.ndarray, m: int) -> int | float:
     Uses Eq. (5.2.1).
     """
     if m == 0:
-        raise ValueError("The level m must be a nonzero integer.")
+        raise ValueError(f"Domain violation: the level m must be a nonzero integer (m={m}).")
         
     for n, val in enumerate(path):
         if math.isclose(val, m, rel_tol=1e-9, abs_tol=1e-9):
@@ -43,7 +43,7 @@ def exponential_martingale_path(path: np.ndarray, sigma: float) -> np.ndarray:
     Uses Eq. (5.2.2).
     """
     if sigma <= 0:
-        raise ValueError("sigma must be strictly positive (sigma > 0).")
+        raise ValueError(f"Domain violation: sigma must be strictly positive (sigma={sigma}).")
         
     normalization = 2.0 / (math.exp(sigma) + math.exp(-sigma))
     s_n = []
@@ -64,7 +64,7 @@ def first_passage_time_mgf(alpha: float, m: int) -> float:
     if not (0.0 < alpha < 1.0):
         raise ValueError(f"Domain violation: alpha must be in (0, 1). Got {alpha}")
     if m == 0:
-        raise ValueError("Domain violation: m must be a nonzero integer.")
+        raise ValueError(f"Domain violation: m must be a nonzero integer (m={m}).")
         
     base = (1.0 - math.sqrt(1.0 - alpha**2)) / alpha
     return base ** abs(m)
@@ -77,9 +77,9 @@ def first_passage_time_distribution(j: int, p: float = 0.5) -> float:
     Uses Eq. (5.2.23). When p = 0.5, this simplifies to Eq. (5.2.22).
     """
     if j < 1:
-        raise ValueError("Domain violation: j must be a positive integer (j >= 1).")
+        raise ValueError(f"Domain violation: j must be a positive integer (j={j}).")
     if not (0.0 < p < 1.0):
-        raise ValueError("Domain violation: p must be in (0, 1).")
+        raise ValueError(f"Domain violation: p must be in (0, 1) (p={p}).")
         
     q = 1.0 - p
     
@@ -96,7 +96,7 @@ def first_passage_time_distribution_via_reflection(j: int) -> float:
     and differences it with the step prior to obtain the exact point probability (p. 128).
     """
     if j < 1:
-        raise ValueError("Domain violation: j must be a positive integer (j >= 1).")
+        raise ValueError(f"Domain violation: j must be a positive integer (j={j}).")
         
     def prob_tau_le(k: int) -> float:
         if k < 1:
@@ -160,9 +160,9 @@ def joint_distribution_walk_and_maximum_brute_force(n: int, m: int, b: int, p: f
     any n, m, b (no parity restrictions). Uses Eq. (5.7.2) definition of M_n^*.
     """
     if n <= 0:
-        raise ValueError("n must be a positive integer.")
+        raise ValueError(f"Domain violation: n must be a positive integer (n={n}).")
     if not (0.0 < p < 1.0):
-        raise ValueError("Probability p must be in (0, 1).")
+        raise ValueError(f"Domain violation: p must be in (0, 1) (p={p}).")
         
     space = CoinTossSpace(n_periods=n, p=p)
     prob_sum = 0.0

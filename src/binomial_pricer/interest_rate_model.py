@@ -73,6 +73,9 @@ class BinomialInterestRateModel:
 
     @property
     def n_periods(self) -> int:
+        """
+        Number N of periods, that of the risk-neutral measure.
+        """
         return self.measure.n_periods
 
     def _check_maturity(self, n: int, m: int) -> None:

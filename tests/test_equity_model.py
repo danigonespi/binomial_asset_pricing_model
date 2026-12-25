@@ -4,10 +4,12 @@ from binomial_pricer.equity_model import BinomialStockModel
 
 class TestNoArbitrageValidation:
     def test_rejects_non_positive_S0(self):
+        """Section 1.1 (p. 1): the initial stock price S_0 must be positive."""
         with pytest.raises(ValueError, match="s0"):
             BinomialStockModel(s0=0.0, u=2.0, d=0.5, r=0.25)
 
     def test_rejects_non_positive_d(self):
+        """Eq. (1.1.2): d > 0, which follows from the positivity of the stock prices."""
         with pytest.raises(ValueError, match="d must be strictly positive"):
             BinomialStockModel(s0=4.0, u=2.0, d=0.0, r=0.25)
 
@@ -29,13 +31,14 @@ class TestNoArbitrageValidation:
 
 class TestImmutability:
     def test_model_cannot_be_mutated_after_construction(self, base_model):
-        """Without frozen=True, the post_init validation can be bypassed by reassigning an attribute after object construction -- see review."""
+        """Without frozen=True, the post_init validation could be bypassed by reassigning an attribute after construction."""
         with pytest.raises(Exception):
             base_model.u = 1.0
 
 
 class TestRiskNeutralProbability:
     def test_matches_example_1_1_1(self, base_model):
+        """Example 1.1.1: u = 2, d = 1/2, r = 1/4 give p_tilde = q_tilde = 1/2 by Eq. (1.1.8)."""
         p_tilde, q_tilde = base_model.risk_neutral_prob
         assert p_tilde == pytest.approx(0.5)
         assert q_tilde == pytest.approx(0.5)
@@ -48,15 +51,18 @@ class TestRiskNeutralProbability:
 
 class TestStockPrices:
     def test_s1_h_and_s1_t(self, base_model):
+        """Example 1.1.1: S_1(H) = u S_0 = 8 and S_1(T) = d S_0 = 2 (Eq. 1.1.1)."""
         assert base_model.s1_h == pytest.approx(8.0)
         assert base_model.s1_t == pytest.approx(2.0)
 
 class TestPricePath:
     def test_price_path_hth_example_1_2_4(self, base_model):
+        """Figure 1.2.2: the path HTH gives the prices S_0, ..., S_3 = 4, 8, 4, 8."""
         path = base_model.price_path("HTH")
         np.testing.assert_array_almost_equal(path, [4.0, 8.0, 4.0, 8.0])
 
     def test_price_path_length(self, base_model):
+        """A sequence of n tosses produces the n+1 prices S_0, ..., S_n."""
         seq = "HHTT"
         path = base_model.price_path(seq)
         assert len(path) == len(seq) + 1

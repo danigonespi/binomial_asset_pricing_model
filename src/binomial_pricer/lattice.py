@@ -2,7 +2,11 @@ import itertools
 from collections.abc import Iterator
 
 class RecombiningLattice:
-    def __init__(self, n_periods: int):
+    """
+    Purely combinatorial description of an N-period binomial tree: the nodes
+    of the recombined lattice and the 2^N sequences of tosses.
+    """
+    def __init__(self, n_periods: int) -> None:
         self.n_periods = n_periods
 
     def num_nodes(self, step: int) -> int:

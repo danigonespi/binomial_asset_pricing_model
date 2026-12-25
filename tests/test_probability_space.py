@@ -5,6 +5,7 @@ from binomial_pricer.probability_space import CoinTossSpace, PathProbabilitySpac
 from binomial_pricer.stochastic_properties import is_martingale
 
 def test_eq_2_1_1_omega_generation():
+    """Eq. (2.1.1): Omega for three tosses has the 8 sequences HHH, ..., TTT."""
     space = CoinTossSpace(n_periods=3, p=0.5)
     omega = space.get_omega()
     assert len(omega) == 8
@@ -143,27 +144,33 @@ class TestPathProbabilitySpaceValidation:
             PathProbabilitySpace(probs)
 
     def test_rejects_probabilities_not_summing_to_one(self):
+        """Definition 2.1.1: the probabilities of all outcomes sum to one."""
         with pytest.raises(ValueError, match="sum to 1"):
             PathProbabilitySpace(dict(EXAMPLE_6_2_1, TTT=0.5))
 
     def test_rejects_missing_sequence(self):
+        """The measure must assign a probability to every sequence of N tosses."""
         probs = {w: p for w, p in EXAMPLE_6_2_1.items() if w != "TTT"}
         with pytest.raises(ValueError, match="missing"):
             PathProbabilitySpace(probs)
 
     def test_rejects_sequences_of_different_lengths(self):
+        """All outcomes in Omega have the same length N."""
         with pytest.raises(ValueError, match="same length"):
             PathProbabilitySpace({"H": 0.5, "TT": 0.5})
 
     def test_rejects_empty_measure(self):
+        """An empty measure is rejected."""
         with pytest.raises(ValueError):
             PathProbabilitySpace({})
 
     def test_transition_probabilities_must_lie_in_open_unit_interval(self):
+        """Every path must have positive probability (Definition 6.2.2), so transition probabilities lie in (0, 1)."""
         with pytest.raises(ValueError, match=r"\(0, 1\)"):
             PathProbabilitySpace.from_transition_probabilities({"": 1.0, "H": 0.5, "T": 0.5})
 
     def test_transition_probabilities_must_cover_every_node(self):
+        """A transition probability is needed at every node of the tree."""
         with pytest.raises(ValueError, match="missing"):
             PathProbabilitySpace.from_transition_probabilities({"": 0.5, "H": 0.5})
 
@@ -199,12 +206,14 @@ class TestPathProbabilitySpaceConstruction:
         assert dependent_space.probability("") == pytest.approx(1.0)
 
     def test_transition_probabilities_leaving_each_node_sum_to_one(self, dependent_space):
+        """Example 6.2.1: the two links leaving each node carry probabilities that add up to one."""
         for n in range(3):
             for prefix in ["".join(s) for s in product("HT", repeat=n)]:
                 total = dependent_space.transition_probability(prefix, "H") + dependent_space.transition_probability(prefix, "T")
                 assert total == pytest.approx(1.0)
 
     def test_degenerate_zero_period_space(self):
+        """N = 0: Omega holds the single empty sequence and EX = X."""
         space = PathProbabilitySpace({"": 1.0})
         assert space.n_periods == 0
         assert space.get_omega() == [""]
@@ -223,6 +232,7 @@ class TestExercise6_1:
         assert dependent_space.conditional_expectation(X3, 3) == X3
 
     def test_i_linearity(self, dependent_space):
+        """Theorem 2.3.2(i) under Definition 6.2.2: E_n[c_1 X + c_2 Y] = c_1 E_n[X] + c_2 E_n[Y]."""
         c1, c2 = 2.0, -1.5
         combo = {w: c1 * X3[w] + c2 * Y3[w] for w in X3}
         for n in range(4):
@@ -274,6 +284,7 @@ class TestExercise6_1:
             assert e_2[prefix] == pytest.approx(space.expectation(x))
 
     def test_v_conditional_jensen(self, dependent_space):
+        """Theorem 2.3.2(v) under Definition 6.2.2, with phi(x) = x^2: E_n[X^2] >= (E_n[X])^2."""
         phi_x = {w: val ** 2 for w, val in X3.items()}
         for n in range(4):
             e_phi = dependent_space.conditional_expectation(phi_x, n)
@@ -323,5 +334,6 @@ class TestCompatibilityWithEarlierChapters:
             assert rebuilt.probability(w) == pytest.approx(EXAMPLE_6_2_1[w])
 
     def test_change_of_measure_rejects_z_without_unit_expectation(self, dependent_space):
+        """Theorem 3.1.1(ii): a Radon-Nikodym derivative must have expectation one."""
         with pytest.raises(ValueError, match="sum to 1"):
             dependent_space.change_of_measure({w: 2.0 for w in EXAMPLE_6_2_1})

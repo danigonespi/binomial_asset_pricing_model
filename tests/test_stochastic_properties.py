@@ -1,15 +1,16 @@
 import pytest
-import math
 from itertools import product
 from binomial_pricer.probability_space import CoinTossSpace
 from binomial_pricer.stochastic_properties import is_martingale, is_markov, is_submartingale, is_supermartingale, is_stopping_time, stop_process
 
 def test_martingale_validation_rejects_wrong_length():
+    """Definition 2.4.1: a process on N tosses has the N+1 values M_0, ..., M_N."""
     space = CoinTossSpace(n_periods=3, p=0.5)
     with pytest.raises(ValueError, match="exactly N\\+1"):
         is_martingale(space, [{"": 1.0}])
 
 def test_markov_validation_rejects_wrong_length():
+    """Definition 2.5.1: a process on N tosses has the N+1 values X_0, ..., X_N."""
     space = CoinTossSpace(n_periods=3, p=0.5)
     with pytest.raises(ValueError, match="exactly N\\+1"):
         is_markov(space, [{"": 1.0}])
@@ -25,6 +26,7 @@ def test_deterministic_process_is_trivially_markov():
     assert is_markov(space, process)
 
 def test_submartingale_and_supermartingale_validation():
+    """Definition 2.4.1: a martingale is both a submartingale and a supermartingale; a process with drift is only one of them."""
     space = CoinTossSpace(n_periods=2, p=0.5)
     
     martingale = [{"": 0.0}, {"H": 1.0, "T": -1.0}, {"HH": 2.0, "HT": 0.0, "TH": 0.0, "TT": -2.0}]

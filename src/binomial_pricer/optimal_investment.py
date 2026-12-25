@@ -1,6 +1,6 @@
 import math
 from abc import ABC, abstractmethod
-from typing import Optional, Any
+from typing import Any
 import numpy as np
 from scipy.optimize import brentq
 
@@ -22,21 +22,34 @@ from .engines import PricingResult, ReducedStateEngine
 # `solve_goal_probability_maximization`.
 
 class Utility(ABC):
+    """
+    Utility function U of the optimal investment problem (Problem 3.3.1), with
+    its marginal utility U' and the inverse I of U' used in Eq. (3.3.25).
+    """
+
     @abstractmethod
     def utility(self, x: float) -> float:
+        """
+        Utility U(x) of terminal wealth x.
+        """
         pass
 
     @abstractmethod
     def marginal_utility(self, x: float) -> float:
+        """
+        Marginal utility U'(x).
+        """
         pass
 
     @abstractmethod
     def inverse_marginal(self, y: float) -> float:
-        """The functional inverse of U'(x), denoted as I(y)."""
+        """
+        The functional inverse of U'(x), denoted as I(y).
+        """
         pass
 
     def get_closed_form_lambda(self, x0: float, actual_space: CoinTossSpace,
-                               z_dict: dict[str, float], r: float) -> Optional[float]:
+                               z_dict: dict[str, float], r: float) -> float | None:
         """
         Returns the exact Lagrange multiplier lambda if a closed-form solution
         is known, avoiding numeric searches.
@@ -50,16 +63,25 @@ class LogUtility(Utility):
     Implements the closed-form solution described in Exercise 3.6.
     """
     def utility(self, x: float) -> float:
+        """
+        U(x) = ln(x), with U(x) = -inf for x <= 0.
+        """
         return math.log(x) if x > 0 else -float('inf')
 
     def marginal_utility(self, x: float) -> float:
+        """
+        U'(x) = 1/x.
+        """
         return 1.0 / x
 
     def inverse_marginal(self, y: float) -> float:
+        """
+        I(y) = 1/y.
+        """
         return 1.0 / y
 
     def get_closed_form_lambda(self, x0: float, actual_space: CoinTossSpace,
-                               z_dict: dict[str, float], r: float) -> Optional[float]:
+                               z_dict: dict[str, float], r: float) -> float | None:
         """
         From Exercise 3.6: lambda = 1 / X_0.
         Derivation applies Eq. (3.3.26) directly to I(y) = 1/y.
@@ -72,24 +94,33 @@ class PowerUtility(Utility):
     Power utility U_p(x) = (1/p) * x^p.
     Implements the closed-form solution described in Exercise 3.7.
     """
-    def __init__(self, p: float):
+    def __init__(self, p: float) -> None:
         if p >= 1.0 or p == 0.0:
-            raise ValueError("Parameter p must be < 1 and non-zero.")
+            raise ValueError(f"Parameter p must be < 1 and non-zero (p={p}).")
         self.p = p
 
     def utility(self, x: float) -> float:
+        """
+        U_p(x) = x^p / p, with U_p(x) = -inf for x <= 0.
+        """
         if x <= 0:
             return -float('inf')
         return (1.0 / self.p) * (x ** self.p)
 
     def marginal_utility(self, x: float) -> float:
+        """
+        U_p'(x) = x^(p-1).
+        """
         return x ** (self.p - 1.0)
 
     def inverse_marginal(self, y: float) -> float:
+        """
+        I(y) = y^(1/(p-1)).
+        """
         return y ** (1.0 / (self.p - 1.0))
 
     def get_closed_form_lambda(self, x0: float, actual_space: CoinTossSpace,
-                               z_dict: dict[str, float], r: float) -> Optional[float]:
+                               z_dict: dict[str, float], r: float) -> float | None:
         """
         Extracts exact lambda directly from the structure of Exercise 3.7.
         """
@@ -110,18 +141,24 @@ class GoalUtility(Utility):
     differentiable at the threshold gamma. It does not fit the generic
     marginal_utility continuous solver interface.
     """
-    def __init__(self, gamma: float):
+    def __init__(self, gamma: float) -> None:
         self.gamma = gamma
 
     def utility(self, x: float) -> float:
+        """
+        U(x) = 1 if x >= gamma, else 0.
+        """
         return 1.0 if x >= self.gamma else 0.0
 
     def marginal_utility(self, x: float) -> float:
+        """
+        Not defined: U is a step function, not differentiable at gamma.
+        """
         raise NotImplementedError("GoalUtility is not differentiable at the threshold.")
 
     def inverse_marginal(self, y: float) -> float:
         """
-        Implements the exact piecewise rule from Exercise 3.9 (ii).
+        Implements the exact piecewise rule from Exercise 3.9(ii).
         I(y) = gamma if 0 < y <= 1/gamma, else 0.
         """
         return self.gamma if 0.0 < y <= (1.0 / self.gamma) else 0.0
@@ -138,7 +175,7 @@ class TerminalWealthPayoff(Payoff):
     through the number of heads (equivalent to S_N), the optimal terminal
     wealth is solely a function of S_N.
     """
-    def __init__(self, terminal_wealth_map: dict[str, float], model: BinomialStockModel):
+    def __init__(self, terminal_wealth_map: dict[str, float], model: BinomialStockModel) -> None:
         self.s_to_wealth = {}
         for w, x_n in terminal_wealth_map.items():
             s_final = model.price_path(w)[-1]
@@ -146,9 +183,15 @@ class TerminalWealthPayoff(Payoff):
             self.s_to_wealth[s_key] = x_n
 
     def compute(self, path: np.ndarray) -> float:
+        """
+        Optimal terminal wealth X_N for the path, read from its final price S_N.
+        """
         return self.terminal_value(path[-1], None)
 
     def terminal_value(self, s_final: float, aggregate_final: Any) -> float:
+        """
+        Optimal terminal wealth X_N at the final price S_N = s_final.
+        """
         s_key = round(s_final, 8)
         return self.s_to_wealth[s_key]
 
@@ -208,8 +251,9 @@ def solve_goal_probability_maximization(actual_space: CoinTossSpace, rn_space: C
     Selects paths ordered by ascending state price density zeta_m, allocating
     wealth gamma until the budget X_0 is exhausted.
     
-    Implements Eq. (3.6.4) equivalently, mapping out X_N*(omega^m)
-    as described in Eq. (3.6.5).
+    Implements Exercise 3.9(iv)-(v): funding gamma on the first K paths in this
+    order is the budget condition (3.6.5), equivalent to a solution lambda of
+    Eq. (3.6.4), and gives X_N(omega^m) = gamma for m <= K and 0 for m >= K+1.
     """
     n_periods = actual_space.n_periods
     zeta_dict = state_price_density(actual_space, rn_space, r, n_periods)

@@ -27,6 +27,9 @@ class CoinTossSpace:
 
     @property
     def q(self) -> float:
+        """
+        Probability of a tail on each toss, q = 1 - p.
+        """
         return 1.0 - self.p
 
     def get_omega(self) -> list[str]:
@@ -203,6 +206,9 @@ class PathProbabilitySpace:
 
     @property
     def n_periods(self) -> int:
+        """
+        Number N of coin tosses, the length of every sequence in Omega.
+        """
         return len(next(iter(self.path_probabilities)))
 
     def get_omega(self) -> list[str]:

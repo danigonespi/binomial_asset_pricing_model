@@ -44,8 +44,8 @@ $$V_0=B_{0,3}\tilde{\mathbb E}^3[V_3]=\frac47\cdot\frac16=\frac2{21}$$
 
 * **Fixed maturity:** $m$ is fixed with $1\le m\le N$, and the payoff $V_m$ depends only on the first $m$ coin tosses (Definition 6.4.1 and Theorem 6.4.2, pp. 161–162). All the model assumptions of Section 6.2 remain in force.
 * **One forward measure per payment date:** the $m$-forward measure is useful for pricing only those securities that pay off at time $m$, not at other times (p. 162). Accordingly, Examples 6.4.3 and 6.4.4 use $\tilde{\mathbb P}^3$ only for the caplet paid at time three.
-* **Well-defined change of measure:** $\tilde{\mathbb P}^m$ is a probability measure because $\tilde{\mathbb E}Z_{m,m}=1$, which follows from (6.2.3) (p. 161). Since $D_m>0$ (condition (6.2.1)) and $B_{0,m}>0$, $Z_{m,m}>0$, so $\tilde{\mathbb P}^m$ assigns strictly positive probability to every path, as the risk-neutral measure does.
-* **Use of the Section 3.2 lemmas:** (6.4.4) and (6.4.5) are obtained "according to Lemma 3.2.5" and "according to Lemma 3.2.6" (p. 161). The book proved those lemmas for the actual and risk-neutral measures of a model with independent tosses; here they are applied with $\tilde{\mathbb P}$ in the role of the reference measure and $\tilde{\mathbb P}^m$ in the role of the new measure, with conditional expectations in the sense of Definition 6.2.2.
+* **Well-defined change of measure:** $\tilde{\mathbb P}^m$ is a probability measure because $\tilde{\mathbb E}Z_{m,m}=1$, which follows from (6.2.3) (p. 161). Since $D_m>0$ (condition (6.2.1)) and $B_{0,m}>0$, $Z_{m,m}>0$, so $\tilde{\mathbb P}^m$ assigns strictly positive probability to every path, as the risk-neutral measure does. (This is our reading, not a statement of the book.)
+* **Use of the Section 3.2 lemmas:** (6.4.4) and (6.4.5) are obtained "according to Lemma 3.2.5" and "according to Lemma 3.2.6" (p. 161). The book proved those lemmas for the actual and risk-neutral measures of a model with independent tosses; here they are applied with $\tilde{\mathbb P}$ in the role of the reference measure and $\tilde{\mathbb P}^m$ in the role of the new measure, with conditional expectations in the sense of Definition 6.2.2. (This is our reading, not a statement of the book.)
 * **What the forward measure removes:** the left-hand side of (6.4.8) does not require knowing the correlation between $V_m$ and $D_m$, only the conditional distribution of $V_m$ under $\tilde{\mathbb P}^m$; it is therefore often easier to compute than $\tilde{\mathbb E}_n[D_mV_m]$ (p. 162).
 * **Nondividend-paying assets:** the martingale property of forward prices under $\tilde{\mathbb P}^m$ is stated for nondividend-paying assets (p. 162).
 
@@ -56,11 +56,11 @@ $$V_0=B_{0,3}\tilde{\mathbb E}^3[V_3]=\frac47\cdot\frac16=\frac2{21}$$
 *Proof outline:*
 1. By Lemma 3.2.5, the change of measure gives $\tilde{\mathbb E}^mV_m=\tilde{\mathbb E}[Z_{m,m}V_m]$ (6.4.4); by Lemma 3.2.6, for $0\le n\le m$, $\tilde{\mathbb E}^m_n[V_m]=\frac{1}{Z_{n,m}}\tilde{\mathbb E}_n[Z_{m,m}V_m]$ (6.4.5).
 2. With $Z_{m,m}$ defined by (6.4.2), equation (6.2.5) ($D_nB_{n,m}=\tilde{\mathbb E}_n[D_m]$) shows that $Z_{n,m}=\tilde{\mathbb E}_n\left[\frac{D_m}{B_{0,m}}\right]=\frac{D_nB_{n,m}}{B_{0,m}}$ (6.4.6).
-3. Substituting (6.4.2) into (6.4.4) gives (6.4.7); substituting (6.4.2) and (6.4.6) into (6.4.5), the factors $B_{0,m}$ cancel and give (6.4.8).
+3. Using (6.4.6) in (6.4.4) and (6.4.5) gives (6.4.7) and (6.4.8) (p. 161).
 
 **Forward prices are martingales under the forward measure (p. 162):** combining (6.4.8) with the risk-neutral pricing formula (6.4.1) gives (6.4.9). Thus $\tilde{\mathbb E}^m_n[V_m]$ is the price at time $n$ of any derivative security or asset paying $V_m$ at time $m$, *denominated in units of the zero-coupon bond maturing at time $m$* — the forward price of the security or asset given in Theorem 6.3.2. Applying iterated conditioning to the left-hand side of (6.4.9) shows that a price denominated this way is a martingale under $\tilde{\mathbb P}^m$: $m$-forward prices of (nondividend-paying) assets are martingales under the forward measure $\tilde{\mathbb P}^m$.
 
-## 6. Exercises in this section (and required examples)
+## 6. Exercises in this section
 
 * **Example 6.4.3 (Caplet under the 3-forward measure) (pp. 162–165):** set $m=3$ in Definition 6.4.1 and use the data of Example 6.3.9, where $B_{0,3}=\frac47$. Then
 $Z_{3,3}(HH)=\frac{D_3(HH)}{B_{0,3}}=\frac74\cdot\frac37=\frac34$, $Z_{3,3}(HT)=\frac74\cdot\frac67=\frac32$, $Z_{3,3}(TH)=\frac74\cdot\frac47=1$, $Z_{3,3}(TT)=\frac74\cdot\frac47=1$,

@@ -1,5 +1,4 @@
 import pytest
-import math
 from binomial_pricer.equity_model import BinomialStockModel
 from binomial_pricer.payoffs import EuropeanPut, EuropeanCall
 from binomial_pricer.american_engine import AmericanEngine

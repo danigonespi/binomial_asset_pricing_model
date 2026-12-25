@@ -8,7 +8,8 @@ def radon_nikodym_derivative(actual_space: CoinTossSpace, rn_space: CoinTossSpac
     Uses the closed-form ratio of the two measures from Eq. (3.1.8).
     """
     if actual_space.n_periods != rn_space.n_periods:
-        raise ValueError("Actual and risk-neutral spaces must have the same number of periods.")
+        raise ValueError(f"Actual and risk-neutral spaces must have the same number of periods "
+                         f"(got {actual_space.n_periods} and {rn_space.n_periods}).")
     
     z_dict = {}
     for omega in actual_space.get_omega():
@@ -106,7 +107,7 @@ def price_step_via_state_density_process(payoff_dict: dict[str, float], actual_s
     """
     n_periods = actual_space.n_periods
     if not (0 <= step <= n_periods):
-        raise ValueError("Step must be between 0 and N.")
+        raise ValueError(f"Step must be between 0 and N={n_periods} (got {step}).")
         
     zeta_n = zeta_process[step]
     zeta_N = zeta_process[n_periods]

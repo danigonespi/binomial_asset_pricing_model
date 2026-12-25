@@ -1,4 +1,3 @@
-import math
 import pytest
 from binomial_pricer.equity_model import BinomialStockModel
 from binomial_pricer.probability_space import CoinTossSpace
@@ -30,6 +29,7 @@ def test_log_utility_marginal_matches_numerical_derivative():
 
 
 def test_power_utility_rejects_invalid_parameters():
+    """Exercise 3.7: the power utility requires p < 1 and p != 0."""
     with pytest.raises(ValueError):
         PowerUtility(p=1.0)
     with pytest.raises(ValueError):
@@ -47,6 +47,7 @@ def test_power_utility_inverse_marginal_undoes_marginal_utility():
 
 
 def test_power_utility_marginal_matches_numerical_derivative():
+    """U'(x) = x^(p-1) matches a finite-difference derivative of U(x) = x^p / p."""
     utility = PowerUtility(p=-1.0)
     x, h = 2.0, 1e-6
     numerical_derivative = (utility.utility(x + h) - utility.utility(x - h)) / (2 * h)
@@ -62,6 +63,7 @@ def test_goal_utility_inverse_marginal_threshold_rule():
 
 
 def test_goal_utility_marginal_utility_not_implemented():
+    """Exercise 3.9: the goal utility is a step function, so its marginal utility is not defined."""
     utility = GoalUtility(gamma=5.0)
     with pytest.raises(NotImplementedError):
         utility.marginal_utility(3.0)
@@ -160,6 +162,7 @@ def test_log_utility_wealth_scales_linearly_with_x0():
 # --- solve_goal_probability_maximization: general properties ---
 
 def test_goal_probability_wealth_is_always_zero_or_gamma():
+    """Exercise 3.9(v): the optimal terminal wealth takes only the values 0 and gamma."""
     actual_space = CoinTossSpace(n_periods=3, p=0.4)
     rn_space = CoinTossSpace(n_periods=3, p=0.5)
     x_n_dict = solve_goal_probability_maximization(actual_space, rn_space, r=0.1, x0=2.0, gamma=5.0)
@@ -179,6 +182,7 @@ def test_goal_probability_respects_the_budget():
 
 
 def test_goal_probability_zero_budget_funds_nothing():
+    """Exercise 3.9: with X_0 = 0 no path can be funded."""
     actual_space = CoinTossSpace(n_periods=2, p=0.5)
     rn_space = CoinTossSpace(n_periods=2, p=0.5)
     x_n_dict = solve_goal_probability_maximization(actual_space, rn_space, r=0.1, x0=0.0, gamma=1.0)

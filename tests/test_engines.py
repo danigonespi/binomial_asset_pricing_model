@@ -1,8 +1,7 @@
 import pytest
 import numpy as np
 import time
-from binomial_pricer.equity_model import BinomialStockModel
-from binomial_pricer.payoffs import EuropeanCall, LookbackOption, EuropeanPut, AsianOption
+from binomial_pricer.payoffs import EuropeanCall, LookbackOption, EuropeanPut
 from binomial_pricer.engines import PricingEngine, ReducedStateEngine
 
 def test_v0_differs_from_naive_real_world_expectation(base_model):
@@ -54,6 +53,7 @@ def test_exercise_1_7_hedging_long_multiple_periods(base_model):
         assert res_long.delta_grid[prefix] == pytest.approx(-res_short.delta_grid[prefix])
 
 def test_cross_validation_reduced_vs_brute_force_one_period(base_model):
+    """Section 1.3: the state-reduction engine reproduces the brute-force engine (Theorem 1.2.2) in the model of Example 1.1.1."""
     call = EuropeanCall(strike=5.0)
     res_brute = PricingEngine().price(base_model, call, n_periods=1)
     res_reduced = ReducedStateEngine().price(base_model, call, n_periods=1)
@@ -62,6 +62,7 @@ def test_cross_validation_reduced_vs_brute_force_one_period(base_model):
     assert res_reduced.delta0 == pytest.approx(res_brute.delta0)
 
 def test_cross_validation_reduced_vs_brute_force_lookback(base_model):
+    """Example 1.3.2: state reduction on (S_n, M_n) reproduces the brute-force price and hedge of the Example 1.2.4 lookback."""
     payoff = LookbackOption()
     res_brute = PricingEngine().price(base_model, payoff, n_periods=3)
     res_reduced = ReducedStateEngine().price(base_model, payoff, n_periods=3)
@@ -70,6 +71,7 @@ def test_cross_validation_reduced_vs_brute_force_lookback(base_model):
     assert res_reduced.delta0 == pytest.approx(res_brute.delta0)
 
 def test_cross_validation_reduced_vs_brute_force_put(base_model):
+    """Example 1.3.1: state reduction on S_n reproduces the brute-force price and hedge of the three-period put."""
     put = EuropeanPut(strike=5.0)
     res_brute = PricingEngine().price(base_model, put, n_periods=3)
     res_reduced = ReducedStateEngine().price(base_model, put, n_periods=3)
@@ -78,6 +80,7 @@ def test_cross_validation_reduced_vs_brute_force_put(base_model):
     assert res_reduced.delta0 == pytest.approx(res_brute.delta0)
 
 def test_reduced_engine_long_position_inverts_delta(base_model):
+    """Exercise 1.6 convention in the state-reduction engine: the long position's hedge is the negated delta."""
     call = EuropeanCall(strike=5.0)
     res_short = ReducedStateEngine().price(base_model, call, n_periods=1, position="short")
     res_long = ReducedStateEngine().price(base_model, call, n_periods=1, position="long")
@@ -96,6 +99,6 @@ def test_reduced_engine_computational_complexity_n50(base_model):
     result = ReducedStateEngine().price(base_model, payoff, n_periods=50)
     elapsed = time.time() - start_time
     
-    assert elapsed < 1.0, f"Fallo de arquitectura: el motor tardó {elapsed}s. Hay una fuga exponencial."
+    assert elapsed < 1.0, f"Architecture failure: the engine took {elapsed}s, which points to an exponential leak."
     
     assert result.v0 > 0.0

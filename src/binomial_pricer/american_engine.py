@@ -1,4 +1,3 @@
-import numpy as np
 from typing import Literal
 from dataclasses import dataclass, field
 
@@ -8,6 +7,10 @@ from .engines import StateKey
 
 @dataclass
 class AmericanPricingResult:
+    """
+    Output of AmericanEngine: like PricingResult, plus the consumption C_n at
+    every node (zero wherever early exercise is not strictly optimal).
+    """
     v0: float
     delta0: float
     value_grid: dict[StateKey, float] = field(default_factory=dict)
@@ -15,6 +18,10 @@ class AmericanPricingResult:
     consumption_grid: dict[StateKey, float] = field(default_factory=dict)
 
 class AmericanEngine:
+    """
+    Backward-induction engine for American derivative securities on the same
+    reduced states as ReducedStateEngine (Sections 4.2 and 4.4).
+    """
     def price(self, model: BinomialStockModel, payoff: Payoff, n_periods: int,
               position: Literal["short", "long"] = "short") -> AmericanPricingResult:
         """
