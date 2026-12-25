@@ -87,21 +87,49 @@ V_0=B_{0,3}\tilde{\mathbb E}^3[V_3]=\frac47\cdot\frac16=\frac2{21}
 * **Example 6.4.3 (Caplet under the 3-forward measure) (pp. 162–165):** set $`m=3`$ in Definition 6.4.1 and use the data of Example 6.3.9, where $`B_{0,3}=\frac47`$. Then\
 $`Z_{3,3}(HH)=\frac{D_3(HH)}{B_{0,3}}=\frac74\cdot\frac37=\frac34`$, $`Z_{3,3}(HT)=\frac74\cdot\frac67=\frac32`$, $`Z_{3,3}(TH)=\frac74\cdot\frac47=1`$, $`Z_{3,3}(TT)=\frac74\cdot\frac47=1`$,\
 and $`\tilde{\mathbb E}Z_{3,3}=\frac34\cdot\frac13+\frac32\cdot\frac16+1\cdot\frac14+1\cdot\frac14=1`$, as it should.\
-Table of $`\tilde{\mathbb P}(\omega)`$, $`Z_{3,3}(\omega)`$, $`\tilde{\mathbb P}^3(\omega)`$: $`HHH`$: $`\frac29,\frac34,\frac16`$; $`HHT`$: $`\frac19,\frac34,\frac1{12}`$; $`HTH`$: $`\frac1{12},\frac32,\frac18`$; $`HTT`$: $`\frac1{12},\frac32,\frac18`$; $`THH`$: $`\frac16,1,\frac16`$; $`THT`$: $`\frac1{12},1,\frac1{12}`$; $`TTH`$: $`\frac18,1,\frac18`$; $`TTT`$: $`\frac18,1,\frac18`$.\
-$`\tilde{\mathbb P}^3`$ transition probabilities (Figure 6.4.1): $`\frac12,\frac12`$ at time zero; $`\frac12,\frac12`$ at $`R_1(H)`$ and at $`R_1(T)`$; $`\frac23,\frac13`$ at $`R_2(HH)`$ and $`R_2(TH)`$; $`\frac12,\frac12`$ at $`R_2(HT)`$ and $`R_2(TT)`$.\
-For the caplet $`V_3=(R_2-\frac13)^+`$, which depends only on the first two tosses, $`V_3(HH)=\frac23`$ and $`V_3=0`$ otherwise, so $`\tilde{\mathbb E}^3_2[V_3]=V_3`$ and\
-$`\tilde{\mathbb E}^3_1[V_3](H)=\frac12V_3(HH)+\frac12V_3(HT)=\frac13`$, $`\tilde{\mathbb E}^3_1[V_3](T)=\frac12V_3(TH)+\frac12V_3(TT)=0`$, $`\tilde{\mathbb E}^3[V_3]=\frac14V_3(HH)+\frac14V_3(HT)+\frac14V_3(TH)+\frac14V_3(TT)=\frac16`$.\
-The process $`\tilde{\mathbb E}^3_n[V_3]`$, $`n=0,1,2,3`$ (Figure 6.4.2), is a martingale under $`\tilde{\mathbb P}^3`$: the value at each node is the weighted average of the values at the two following nodes, using the $`\tilde{\mathbb P}^3`$ transition probabilities. Finally, (6.4.9) gives $`V_0=B_{0,3}\tilde{\mathbb E}^3[V_3]=\frac47\cdot\frac16=\frac2{21}`$, in agreement with (6.3.10).
+Table:
+
+  | $`\omega`$ | $`\tilde{\mathbb P}(\omega)`$ | $`Z_{3,3}(\omega)`$ | $`\tilde{\mathbb P}^3(\omega)`$ |
+  |:-:|:-:|:-:|:-:|
+  | $`HHH`$ | $`\frac29`$ | $`\frac34`$ | $`\frac16`$ |
+  | $`HHT`$ | $`\frac19`$ | $`\frac34`$ | $`\frac1{12}`$ |
+  | $`HTH`$ | $`\frac1{12}`$ | $`\frac32`$ | $`\frac18`$ |
+  | $`HTT`$ | $`\frac1{12}`$ | $`\frac32`$ | $`\frac18`$ |
+  | $`THH`$ | $`\frac16`$ | $`1`$ | $`\frac16`$ |
+  | $`THT`$ | $`\frac1{12}`$ | $`1`$ | $`\frac1{12}`$ |
+  | $`TTH`$ | $`\frac18`$ | $`1`$ | $`\frac18`$ |
+  | $`TTT`$ | $`\frac18`$ | $`1`$ | $`\frac18`$ |
+
+  $`\tilde{\mathbb P}^3`$ transition probabilities (Figure 6.4.1): $`\frac12,\frac12`$ at time zero; $`\frac12,\frac12`$ at $`R_1(H)`$ and at $`R_1(T)`$; $`\frac23,\frac13`$ at $`R_2(HH)`$ and $`R_2(TH)`$; $`\frac12,\frac12`$ at $`R_2(HT)`$ and $`R_2(TT)`$.\
+  For the caplet $`V_3=(R_2-\frac13)^+`$, which depends only on the first two tosses, $`V_3(HH)=\frac23`$ and $`V_3=0`$ otherwise, so $`\tilde{\mathbb E}^3_2[V_3]=V_3`$ and\
+  $`\tilde{\mathbb E}^3_1[V_3](H)=\frac12V_3(HH)+\frac12V_3(HT)=\frac13`$, $`\tilde{\mathbb E}^3_1[V_3](T)=\frac12V_3(TH)+\frac12V_3(TT)=0`$, $`\tilde{\mathbb E}^3[V_3]=\frac14V_3(HH)+\frac14V_3(HT)+\frac14V_3(TH)+\frac14V_3(TT)=\frac16`$.\
+  The process $`\tilde{\mathbb E}^3_n[V_3]`$, $`n=0,1,2,3`$ (Figure 6.4.2), is a martingale under $`\tilde{\mathbb P}^3`$: the value at each node is the weighted average of the values at the two following nodes, using the $`\tilde{\mathbb P}^3`$ transition probabilities. Finally, (6.4.9) gives $`V_0=B_{0,3}\tilde{\mathbb E}^3[V_3]=\frac47\cdot\frac16=\frac2{21}`$, in agreement with (6.3.10).
 
 * **Example 6.4.4 (Ho-Lee model) (pp. 165–168):** the computations of Examples 6.3.9 and 6.4.3 are repeated for the three-period Ho-Lee model of Figure 6.4.3, with $`a_0=0.05`$, $`a_1=0.045`$, $`a_2=0.04`$ and $`b_1=b_2=0.01`$: $`R_0=0.05`$; $`R_1(H)=0.055`$, $`R_1(T)=0.045`$; $`R_2(HH)=0.06`$, $`R_2(HT)=0.05`$, $`R_2(TH)=0.05`$, $`R_2(TT)=0.04`$; every path has $`\tilde{\mathbb P}`$-probability $`\frac18`$.\
-Table (columns $`\frac1{1+R_0}`$, $`\frac1{1+R_1}`$, $`\frac1{1+R_2}`$, $`D_1`$, $`D_2`$, $`D_3`$, $`\tilde{\mathbb P}`$): $`HH`$: $`0.9524, 0.9479, 0.9434, 0.9524, 0.9027, 0.8516, \frac14`$; $`HT`$: $`0.9524, 0.9479, 0.9524, 0.9524, 0.9027, 0.8597, \frac14`$; $`TH`$: $`0.9524, 0.9569, 0.9524, 0.9524, 0.9114, 0.8680, \frac14`$; $`TT`$: $`0.9524, 0.9569, 0.9615, 0.9524, 0.9114, 0.8763, \frac14`$.\
-Bond prices: $`B_{0,1}=0.9524`$, $`B_{0,2}=0.9071`$, $`B_{0,3}=0.8639`$; $`B_{1,1}=1`$, $`B_{1,2}(H)=0.9479`$, $`B_{1,2}(T)=0.9569`$, $`B_{1,3}(H)=0.8985`$, $`B_{1,3}(T)=0.9158`$; $`B_{2,2}=1`$, $`B_{2,3}(HH)=0.9434`$, $`B_{2,3}(HT)=0.9524`$, $`B_{2,3}(TH)=0.9524`$, $`B_{2,3}(TT)=0.9615`$.\
-Cap with $`K=0.05`$; payoff table (columns $`R_0`$, $`(R_0-0.05)^+`$, $`R_1`$, $`(R_1-0.05)^+`$, $`R_2`$, $`(R_2-0.05)^+`$): $`HH`$: $`0.05,0,0.055,0.005,0.06,0.01`$; $`HT`$: $`0.05,0,0.055,0.005,0.05,0`$; $`TH`$: $`0.05,0,0.045,0,0.05,0`$; $`TT`$: $`0.05,0,0.045,0,0.04,0`$.\
-Caplet prices: $`\tilde{\mathbb E}[D_1(R_0-0.05)^+]=0`$, $`\tilde{\mathbb E}[D_2(R_1-0.05)^+]=0.002257`$, $`\tilde{\mathbb E}[D_3(R_2-0.05)^+]=0.002129`$, so $`\text{Cap}_3=0.004386`$.\
-3-forward measure: $`Z_{3,3}(HH)=0.9858`$, $`Z_{3,3}(HT)=0.9952`$, $`Z_{3,3}(TH)=1.0047`$, $`Z_{3,3}(TT)=1.0144`$, with $`\tilde{\mathbb E}Z_{3,3}=\frac14\big(Z_{3,3}(HH)+Z_{3,3}(HT)+Z_{3,3}(TH)+Z_{3,3}(TT)\big)=1`$; $`\tilde{\mathbb P}^3(\omega)=Z_{3,3}(\omega)\tilde{\mathbb P}(\omega)`$ is $`0.1232`$ for $`HHH,HHT`$, $`0.1244`$ for $`HTH,HTT`$, $`0.1256`$ for $`THH,THT`$ and $`0.1268`$ for $`TTH,TTT`$.\
-$`\tilde{\mathbb P}^3`$ transition probabilities (Figure 6.4.4): $`0.4952`$ (to $`H`$) and $`0.5048`$ (to $`T`$) at time zero; $`0.4976`$ and $`0.5024`$ at $`R_1(H)`$ and at $`R_1(T)`$; $`0.5`$ and $`0.5`$ at every node at time two.\
-For the caplet $`V_3=(R_2-0.05)^+`$, $`V_3=0.01`$ if $`\omega_1=H,\omega_2=H`$ and $`0`$ otherwise; the $`\tilde{\mathbb P}^3`$ martingale of Figure 6.4.5 has $`\tilde{\mathbb E}^3_2[V_3](HH)=0.01`$, $`\tilde{\mathbb E}^3_1[V_3](H)=0.004976`$, $`\tilde{\mathbb E}^3_1[V_3](T)=0`$ and $`\tilde{\mathbb E}^3[V_3]=0.002464`$, and (6.4.9) gives the time-zero price of the time-three caplet $`V_0=B_{0,3}\tilde{\mathbb E}^3[V_3]=(0.8639)(0.002464)=0.002129`$.\
-(Two printed tables contain typographical errors. In the cap payoff table (p. 166) the fourth row is labeled "$`HT`$", repeating the label of the second row, and shows $`R_2=0`$; its values $`R_1=0.045`$ belong to the path beginning $`TT`$, $`TT`$ is the only pair missing from the table, and $`R_2(TT)=0.04`$ by Figure 6.4.3 and by the entry $`\frac1{1+R_2}=0.9615`$ of the previous table. The payoff $`(R_2-0.05)^+=0`$ printed in that row is unaffected. In the forward-measure table (p. 167) the entry $`\tilde{\mathbb P}(TTT)`$ is printed as $`\frac14`$; in the Ho-Lee model every path has probability $`\frac18`$, and the same row gives $`\tilde{\mathbb P}^3(TTT)=0.1268=1.0144\cdot\frac18`$. This card uses the corrected values; the corrections are our reading, not ones stated in the book.)
+Table:
+
+  | $`\omega_1\omega_2`$ | $`\frac1{1+R_0}`$ | $`\frac1{1+R_1}`$ | $`\frac1{1+R_2}`$ | $`D_1`$ | $`D_2`$ | $`D_3`$ | $`\tilde{\mathbb P}`$ |
+  |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+  | $`HH`$ | $`0.9524`$ | $`0.9479`$ | $`0.9434`$ | $`0.9524`$ | $`0.9027`$ | $`0.8516`$ | $`\frac14`$ |
+  | $`HT`$ | $`0.9524`$ | $`0.9479`$ | $`0.9524`$ | $`0.9524`$ | $`0.9027`$ | $`0.8597`$ | $`\frac14`$ |
+  | $`TH`$ | $`0.9524`$ | $`0.9569`$ | $`0.9524`$ | $`0.9524`$ | $`0.9114`$ | $`0.8680`$ | $`\frac14`$ |
+  | $`TT`$ | $`0.9524`$ | $`0.9569`$ | $`0.9615`$ | $`0.9524`$ | $`0.9114`$ | $`0.8763`$ | $`\frac14`$ |
+
+  Bond prices: $`B_{0,1}=0.9524`$, $`B_{0,2}=0.9071`$, $`B_{0,3}=0.8639`$; $`B_{1,1}=1`$, $`B_{1,2}(H)=0.9479`$, $`B_{1,2}(T)=0.9569`$, $`B_{1,3}(H)=0.8985`$, $`B_{1,3}(T)=0.9158`$; $`B_{2,2}=1`$, $`B_{2,3}(HH)=0.9434`$, $`B_{2,3}(HT)=0.9524`$, $`B_{2,3}(TH)=0.9524`$, $`B_{2,3}(TT)=0.9615`$.\
+  Cap with $`K=0.05`$; payoff table:
+
+  | $`\omega_1\omega_2`$ | $`R_0`$ | $`(R_0-0.05)^+`$ | $`R_1`$ | $`(R_1-0.05)^+`$ | $`R_2`$ | $`(R_2-0.05)^+`$ |
+  |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+  | $`HH`$ | $`0.05`$ | $`0`$ | $`0.055`$ | $`0.005`$ | $`0.06`$ | $`0.01`$ |
+  | $`HT`$ | $`0.05`$ | $`0`$ | $`0.055`$ | $`0.005`$ | $`0.05`$ | $`0`$ |
+  | $`TH`$ | $`0.05`$ | $`0`$ | $`0.045`$ | $`0`$ | $`0.05`$ | $`0`$ |
+  | $`TT`$ | $`0.05`$ | $`0`$ | $`0.045`$ | $`0`$ | $`0.04`$ | $`0`$ |
+
+  Caplet prices: $`\tilde{\mathbb E}[D_1(R_0-0.05)^+]=0`$, $`\tilde{\mathbb E}[D_2(R_1-0.05)^+]=0.002257`$, $`\tilde{\mathbb E}[D_3(R_2-0.05)^+]=0.002129`$, so $`\text{Cap}_3=0.004386`$.\
+  3-forward measure: $`Z_{3,3}(HH)=0.9858`$, $`Z_{3,3}(HT)=0.9952`$, $`Z_{3,3}(TH)=1.0047`$, $`Z_{3,3}(TT)=1.0144`$, with $`\tilde{\mathbb E}Z_{3,3}=\frac14\big(Z_{3,3}(HH)+Z_{3,3}(HT)+Z_{3,3}(TH)+Z_{3,3}(TT)\big)=1`$; $`\tilde{\mathbb P}^3(\omega)=Z_{3,3}(\omega)\tilde{\mathbb P}(\omega)`$ is $`0.1232`$ for $`HHH,HHT`$, $`0.1244`$ for $`HTH,HTT`$, $`0.1256`$ for $`THH,THT`$ and $`0.1268`$ for $`TTH,TTT`$.\
+  $`\tilde{\mathbb P}^3`$ transition probabilities (Figure 6.4.4): $`0.4952`$ (to $`H`$) and $`0.5048`$ (to $`T`$) at time zero; $`0.4976`$ and $`0.5024`$ at $`R_1(H)`$ and at $`R_1(T)`$; $`0.5`$ and $`0.5`$ at every node at time two.\
+  For the caplet $`V_3=(R_2-0.05)^+`$, $`V_3=0.01`$ if $`\omega_1=H,\omega_2=H`$ and $`0`$ otherwise; the $`\tilde{\mathbb P}^3`$ martingale of Figure 6.4.5 has $`\tilde{\mathbb E}^3_2[V_3](HH)=0.01`$, $`\tilde{\mathbb E}^3_1[V_3](H)=0.004976`$, $`\tilde{\mathbb E}^3_1[V_3](T)=0`$ and $`\tilde{\mathbb E}^3[V_3]=0.002464`$, and (6.4.9) gives the time-zero price of the time-three caplet $`V_0=B_{0,3}\tilde{\mathbb E}^3[V_3]=(0.8639)(0.002464)=0.002129`$.\
+  (Two printed tables contain typographical errors. In the cap payoff table (p. 166) the fourth row is labeled "$`HT`$", repeating the label of the second row, and shows $`R_2=0`$; its values $`R_1=0.045`$ belong to the path beginning $`TT`$, $`TT`$ is the only pair missing from the table, and $`R_2(TT)=0.04`$ by Figure 6.4.3 and by the entry $`\frac1{1+R_2}=0.9615`$ of the previous table. The payoff $`(R_2-0.05)^+=0`$ printed in that row is unaffected. In the forward-measure table (p. 167) the entry $`\tilde{\mathbb P}(TTT)`$ is printed as $`\frac14`$; in the Ho-Lee model every path has probability $`\frac18`$, and the same row gives $`\tilde{\mathbb P}^3(TTT)=0.1268=1.0144\cdot\frac18`$. This card uses the corrected values; the corrections are our reading, not ones stated in the book.)
 
 * **Exercise 6.5 (p. 175):** Let $`m`$ be given with $`0\le m\le N-1`$, and consider the forward interest rate
 

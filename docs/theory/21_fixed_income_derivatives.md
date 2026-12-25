@@ -137,13 +137,29 @@ The time-zero price of the three-period cap of Example 6.3.9 (p. 160):
 ## 6. Exercises in this section
 
 * **Example 6.3.9 (Bond prices and a three-period cap) (pp. 158–160):** the tree of Figure 6.2.1, with the same risk-neutral path probabilities, now carries the interest rates of Figure 6.3.1: $`R_0=0`$; $`R_1(H)=\frac16`$, $`R_1(T)=\frac25`$; $`R_2(HH)=1`$, $`R_2(HT)=0`$, $`R_2(TH)=\frac14`$, $`R_2(TT)=\frac14`$.\
-Table 6.1 (columns $`\frac1{1+R_0}`$, $`\frac1{1+R_1}`$, $`\frac1{1+R_2}`$, $`D_1`$, $`D_2`$, $`D_3`$, $`\tilde{\mathbb P}\{A_{\omega_1\omega_2}\}`$): $`HH`$: $`1,\frac67,\frac12,1,\frac67,\frac37,\frac13`$; $`HT`$: $`1,\frac67,1,1,\frac67,\frac67,\frac16`$; $`TH`$: $`1,\frac57,\frac45,1,\frac57,\frac47,\frac14`$; $`TT`$: $`1,\frac57,\frac45,1,\frac57,\frac47,\frac14`$.\
-Time-zero bond prices: $`B_{0,1}=\tilde{\mathbb E}D_1=1`$, $`B_{0,2}=\tilde{\mathbb E}D_2=\frac67\cdot\frac13+\frac67\cdot\frac16+\frac57\cdot\frac14+\frac57\cdot\frac14=\frac{11}{14}`$, $`B_{0,3}=\tilde{\mathbb E}D_3=\frac37\cdot\frac13+\frac67\cdot\frac16+\frac47\cdot\frac14+\frac47\cdot\frac14=\frac47`$.\
-Time-one bond prices: $`B_{1,1}=1`$, $`B_{1,2}(H)=\frac67`$, $`B_{1,2}(T)=\frac57`$, $`B_{1,3}(H)=\frac47`$, $`B_{1,3}(T)=\frac47`$, each computed as $`\frac{1}{D_1}\tilde{\mathbb E}_1[D_m]`$.\
-Time-two bond prices: $`B_{2,2}=1`$, $`B_{2,3}(HH)=\frac{D_3(HH)}{D_2(HH)}=\frac12`$, $`B_{2,3}(HT)=1`$, $`B_{2,3}(TH)=\frac45`$, $`B_{2,3}(TT)=\frac45`$.\
-Cap with $`K=\frac13`$; payoff table (columns $`R_0`$, $`(R_0-\frac13)^+`$, $`R_1`$, $`(R_1-\frac13)^+`$, $`R_2`$, $`(R_2-\frac13)^+`$): $`HH`$: $`0,0,\frac16,0,1,\frac23`$; $`HT`$: $`0,0,\frac16,0,0,0`$; $`TH`$: $`0,0,\frac25,\frac1{15},\frac14,0`$; $`TT`$: $`0,0,\frac25,\frac1{15},\frac14,0`$.\
-The time-one, time-two and time-three caplets are worth $`0`$, $`\frac1{42}`$ and $`\frac2{21}`$ at time zero (6.3.10), so $`\text{Cap}_3=\frac5{42}`$.\
-(The book prints the fourth row of the payoff table with the label "$`HT`$", repeating the label of the second row. Its values $`R_1=\frac25`$ and $`R_2=\frac14`$ are those of the path beginning $`TT`$, and $`TT`$ is the only pair missing from the table, so the label is almost certainly a typographical erratum for "$`TT`$". In addition, Figure 6.3.1 (p. 159) repeats the label $`\frac13`$ of Figure 6.2.1 on the link from $`R_2(HT)`$ to $`HTH`$, while the text of Example 6.2.1 gives $`\frac12`$; this card uses the text value — see the previous card. Both corrections are our reading, not ones stated in the book.)
+Table 6.1:
+
+  | $`\omega_1\omega_2`$ | $`\frac1{1+R_0}`$ | $`\frac1{1+R_1}`$ | $`\frac1{1+R_2}`$ | $`D_1`$ | $`D_2`$ | $`D_3`$ | $`\tilde{\mathbb P}\{A_{\omega_1\omega_2}\}`$ |
+  |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+  | $`HH`$ | $`1`$ | $`\frac67`$ | $`\frac12`$ | $`1`$ | $`\frac67`$ | $`\frac37`$ | $`\frac13`$ |
+  | $`HT`$ | $`1`$ | $`\frac67`$ | $`1`$ | $`1`$ | $`\frac67`$ | $`\frac67`$ | $`\frac16`$ |
+  | $`TH`$ | $`1`$ | $`\frac57`$ | $`\frac45`$ | $`1`$ | $`\frac57`$ | $`\frac47`$ | $`\frac14`$ |
+  | $`TT`$ | $`1`$ | $`\frac57`$ | $`\frac45`$ | $`1`$ | $`\frac57`$ | $`\frac47`$ | $`\frac14`$ |
+
+  Time-zero bond prices: $`B_{0,1}=\tilde{\mathbb E}D_1=1`$, $`B_{0,2}=\tilde{\mathbb E}D_2=\frac67\cdot\frac13+\frac67\cdot\frac16+\frac57\cdot\frac14+\frac57\cdot\frac14=\frac{11}{14}`$, $`B_{0,3}=\tilde{\mathbb E}D_3=\frac37\cdot\frac13+\frac67\cdot\frac16+\frac47\cdot\frac14+\frac47\cdot\frac14=\frac47`$.\
+  Time-one bond prices: $`B_{1,1}=1`$, $`B_{1,2}(H)=\frac67`$, $`B_{1,2}(T)=\frac57`$, $`B_{1,3}(H)=\frac47`$, $`B_{1,3}(T)=\frac47`$, each computed as $`\frac{1}{D_1}\tilde{\mathbb E}_1[D_m]`$.\
+  Time-two bond prices: $`B_{2,2}=1`$, $`B_{2,3}(HH)=\frac{D_3(HH)}{D_2(HH)}=\frac12`$, $`B_{2,3}(HT)=1`$, $`B_{2,3}(TH)=\frac45`$, $`B_{2,3}(TT)=\frac45`$.\
+  Cap with $`K=\frac13`$; payoff table:
+
+  | $`\omega_1\omega_2`$ | $`R_0`$ | $`(R_0-\frac13)^+`$ | $`R_1`$ | $`(R_1-\frac13)^+`$ | $`R_2`$ | $`(R_2-\frac13)^+`$ |
+  |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+  | $`HH`$ | $`0`$ | $`0`$ | $`\frac16`$ | $`0`$ | $`1`$ | $`\frac23`$ |
+  | $`HT`$ | $`0`$ | $`0`$ | $`\frac16`$ | $`0`$ | $`0`$ | $`0`$ |
+  | $`TH`$ | $`0`$ | $`0`$ | $`\frac25`$ | $`\frac1{15}`$ | $`\frac14`$ | $`0`$ |
+  | $`TT`$ | $`0`$ | $`0`$ | $`\frac25`$ | $`\frac1{15}`$ | $`\frac14`$ | $`0`$ |
+
+  The time-one, time-two and time-three caplets are worth $`0`$, $`\frac1{42}`$ and $`\frac2{21}`$ at time zero (6.3.10), so $`\text{Cap}_3=\frac5{42}`$.\
+  (The book prints the fourth row of the payoff table with the label "$`HT`$", repeating the label of the second row. Its values $`R_1=\frac25`$ and $`R_2=\frac14`$ are those of the path beginning $`TT`$, and $`TT`$ is the only pair missing from the table, so the label is almost certainly a typographical erratum for "$`TT`$". In addition, Figure 6.3.1 (p. 159) repeats the label $`\frac13`$ of Figure 6.2.1 on the link from $`R_2(HT)`$ to $`HTH`$, while the text of Example 6.2.1 gives $`\frac12`$; this card uses the text value — see the previous card. Both corrections are our reading, not ones stated in the book.)
 
 * **Exercise 6.2 (p. 174):** Verify that the discounted value of the static hedging portfolio constructed in the proof of Theorem 6.3.2 is a martingale under $`\tilde{\mathbb P}`$.
 
