@@ -1,0 +1,3 @@
+# GitHub language statistics: the notebook is a demonstration (most of its size is
+# embedded figures), so it is counted as documentation rather than as code.
+*.ipynb linguist-documentation
